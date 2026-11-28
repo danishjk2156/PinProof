@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "PinProof — Person 2 Evidence Pipeline & Untrusted Data Isolation",
+    "output": ".archify/architecture-evidence-20261128-125730/evidence-pipeline.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/mubashir-intern/PinProof.git",
+      "revision": "0611d7419c8f2de16b951ffb354396b6c6b32799"
+    }
+  },
+  "components": [
+    {
+      "id": "pdf_fixtures",
+      "type": "database",
+      "label": "Datasheet PDFs",
+      "sublabel": "SHA-256 + manifest.json",
+      "pos": [40, 220],
+      "size": [155, 64],
+      "sources": [{ "path": "fixtures/datasheets/manifest.json", "line": 1 }]
+    },
+    {
+      "id": "docling_parser",
+      "type": "backend",
+      "label": "DoclingSubprocessParser",
+      "sublabel": "Timeout + PGID isolation",
+      "pos": [265, 220],
+      "size": [180, 64],
+      "sources": [{ "path": "src/pinproof/evidence/parser.py", "line": 63 }]
+    },
+    {
+      "id": "docling_worker",
+      "type": "backend",
+      "label": "Docling Worker",
+      "sublabel": "Page + BBox + Tables",
+      "pos": [265, 360],
+      "size": [180, 64],
+      "sources": [{ "path": "src/pinproof/evidence/docling_worker.py", "line": 24 }]
+    },
+    {
+      "id": "schema_mapper",
+      "type": "backend",
+      "label": "Zero-Tool SchemaMapper",
+      "sublabel": "Closed JSON, zero FS/shell",
+      "pos": [520, 220],
+      "size": [185, 64],
+      "tag": "No Tools",
+      "sources": [{ "path": "src/pinproof/evidence/extractor.py", "line": 27 }]
+    },
+    {
+      "id": "offline_store",
+      "type": "database",
+      "label": "Offline Fixtures",
+      "sublabel": "SHA-256 keyed JSON",
+      "pos": [520, 80],
+      "size": [185, 60],
+      "sources": [{ "path": "fixtures/datasheets/offline_extractions.json", "line": 1 }]
+    },
+    {
+      "id": "validator",
+      "type": "security",
+      "label": "EvidenceValidator",
+      "sublabel": "Verbatim, unit, injection check",
+      "pos": [830, 220],
+      "size": [185, 64],
+      "tag": "Fail-Closed",
+      "sources": [{ "path": "src/pinproof/evidence/validator.py", "line": 59 }]
+    },
+    {
+      "id": "contracts",
+      "type": "database",
+      "label": "CandidateSpec & Contracts",
+      "sublabel": "EvidenceExtractor Protocol",
+      "pos": [1130, 220],
+      "size": [185, 64],
+      "sources": [{ "path": "src/pinproof/contracts/models.py", "line": 184 }]
+    },
+    {
+      "id": "kill_switch",
+      "type": "security",
+      "label": "KillSwitch PID Hook",
+      "sublabel": "register_process(pid, pgid)",
+      "pos": [265, 80],
+      "size": [180, 60],
+      "sources": [{ "path": "src/pinproof/contracts/interfaces.py", "line": 69 }]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Untrusted Data Zone (Zero Write / Shell / KiCad Authority)",
+      "wraps": ["docling_parser", "docling_worker", "schema_mapper"]
+    }
+  ],
+  "connections": [
+    { "id": "pdf-to-parser", "from": "pdf_fixtures", "to": "docling_parser", "label": "SHA-256 PDF", "variant": "emphasis" },
+    { "id": "parser-to-worker", "from": "docling_parser", "to": "docling_worker", "label": "spawn subprocess", "fromSide": "bottom", "toSide": "top" },
+    { "id": "parser-to-kill", "from": "docling_parser", "to": "kill_switch", "label": "register_process", "variant": "security", "fromSide": "top", "toSide": "bottom" },
+    { "id": "parser-to-mapper", "from": "docling_parser", "to": "schema_mapper", "label": "PdfParseResult", "variant": "emphasis" },
+    { "id": "offline-to-mapper", "from": "offline_store", "to": "schema_mapper", "label": "offline_mode", "variant": "dashed", "fromSide": "bottom", "toSide": "top" },
+    { "id": "mapper-to-validator", "from": "schema_mapper", "to": "validator", "label": "raw CandidateSpec", "variant": "emphasis" },
+    { "id": "validator-to-contracts", "from": "validator", "to": "contracts", "label": "validated spec", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Untrusted PDF Isolation",
+      "items": [
+        "Docling runs in a resource-limited subprocess with timeout and PGID kill hook",
+        "SchemaMapper has zero filesystem, shell, web, or KiCad tools",
+        "Hostile prompt-injection directives are quarantined as CONFLICT"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fail-Closed Provenance",
+      "items": [
+        "TYPICAL ratings cannot be promoted to GUARANTEED_BOUND",
+        "Every numeric value must match verbatim_text and unit allowlist",
+        "offline_mode=True runs deterministically with zero API keys"
+      ]
+    }
+  ]
+}

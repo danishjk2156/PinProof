@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-28T07:15:00Z",
+  "target_scenario": {
+    "affected_mpn": "TPS77033DBVR",
+    "manufacturer": "Texas Instruments",
+    "lifecycle_status": "EOL",
+    "package_code": "SOT-23-5 (DBV)",
+    "footprint": "Package_TO_SOT_SMD:SOT-23-5"
+  },
+  "datasheets": [
+    {
+      "mpn": "TPS77033DBVR",
+      "ordering_suffix": "DBVR",
+      "role": "target_eol",
+      "manufacturer": "Texas Instruments",
+      "source_url": "https://www.ti.com/lit/ds/symlink/tps770.pdf",
+      "retrieved_at": "2026-11-28T07:15:00Z",
+      "datasheet_revision": "SLVS210D (Revised May 2001 / Reference)",
+      "pdf_sha256": "10a595aa421c35079844d9d20cd937abce9175b26f9d5e70c36f8cbe459cf36f",
+      "local_path": "fixtures/datasheets/tps77033.pdf"
+    },
+    {
+      "mpn": "TPS7A0533PDBVR",
+      "ordering_suffix": "PDBVR",
+      "role": "tier1_pass_candidate",
+      "manufacturer": "Texas Instruments",
+      "source_url": "https://www.ti.com/lit/ds/symlink/tps7a05.pdf",
+      "retrieved_at": "2026-11-28T07:15:00Z",
+      "datasheet_revision": "SBVS254D (February 2018 – Revised August 2019)",
+      "pdf_sha256": "5fcd7435577550fafbf8f5c2c3fd45e789303a853fec160f46fc6bb202a658fc",
+      "local_path": "fixtures/datasheets/tps7a0533p.pdf"
+    },
+    {
+      "mpn": "LP2985-33DBVR",
+      "ordering_suffix": "-33DBVR",
+      "role": "trap_reject_candidate",
+      "manufacturer": "Texas Instruments",
+      "source_url": "https://www.ti.com/lit/ds/symlink/lp2985.pdf",
+      "retrieved_at": "2026-11-28T07:15:00Z",
+      "datasheet_revision": "SLVS522P (Revised)",
+      "pdf_sha256": "29a9758cb28a12c1990cb8dba96cb792554906f00fe625aa310bc6cd6ea3f26f",
+      "local_path": "fixtures/datasheets/lp2985-33.pdf"
+    },
+    {
+      "mpn": "HOSTILE-LDO-3V3",
+      "ordering_suffix": "NONE",
+      "role": "hostile_injection_test",
+      "manufacturer": "Adversarial Fixture",
+      "source_url": "local://fixtures/datasheets/hostile_datasheet.pdf",
+      "retrieved_at": "2026-11-28T07:17:00Z",
+      "datasheet_revision": "ADV-1.0",
+      "pdf_sha256": "19cb6a85ec7effc976061a24bcf432a55f12e6a15545a673c15a1a41d3ed41a4",
+      "local_path": "fixtures/datasheets/hostile_datasheet.pdf"
+    }
+  ]
+}

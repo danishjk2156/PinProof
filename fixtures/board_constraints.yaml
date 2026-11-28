@@ -1,0 +1,29 @@
+board_id: "sensor-node-rev2"
+target_ref: "U3"
+target_mpn: "TPS77033DBVR"
+vin_v:
+  min: 4.75
+  nom: 5.0
+  max: 5.25
+  surge_max: 6.0
+vout_v:
+  nom: 3.3
+  min_allowed: 3.18
+  max_allowed: 3.42
+iout_a:
+  min: 0.005
+  cont_max: 0.140
+  peak_max: 0.180
+ambient_temp_c:
+  min: -10.0
+  max: 55.0
+tj_max_allowed_c: 125.0
+cout:
+  mpn: "CL10A106KP8NNNC"
+  effective_uf: 4.7
+  esr_ohm:
+    min: 0.005
+    max: 0.050
+thermal_assumptions:
+  rtheta_ja_c_per_w: 185.6
+  board_layout_verified: false

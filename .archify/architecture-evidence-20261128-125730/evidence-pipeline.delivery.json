@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "24976ba0-5fca-43a4-92b1-0bde5e67ec4d",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\lenovo\\OneDrive\\Desktop\\PinProof\\PinProof\\.archify\\architecture-evidence-20261128-125730\\candidate.json",
+  "output": "C:\\Users\\lenovo\\OneDrive\\Desktop\\PinProof\\PinProof\\.archify\\architecture-evidence-20261128-125730\\evidence-pipeline.html",
+  "specification": {
+    "sha256": "d967377eb13c1b99f4793c1ee8813d2532f57297ce47ace9483be642489e167d",
+    "bytes": 4803
+  },
+  "artifact": {
+    "sha256": "ed811e2418efcc8cbaa39bccb8742213515ec360429fc57aa78f151eb8eb76ab",
+    "bytes": 761643
+  }
+}

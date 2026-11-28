@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "description": "Manually verified ground-truth LDO parameters from official TI datasheets.",
+  "parts": {
+    "TPS77033DBVR": {
+      "manufacturer": "Texas Instruments",
+      "role": "target_eol",
+      "package_code": "SOT-23-5 (DBV)",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "pin_map": {"1": "IN", "2": "GND", "3": "EN", "4": "NC", "5": "OUT"},
+      "source_sha256": "10a595aa421c35079844d9d20cd937abce9175b26f9d5e70c36f8cbe459cf36f",
+      "parameters": {
+        "vin_min_v": {"value": "2.7", "unit": "V", "rating_type": "min", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "vin_max_v": {"value": "10.0", "unit": "V", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "vout_nom_v": {"value": "3.3", "unit": "V", "rating_type": "nom", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "iout_max_a": {"value": "0.050", "unit": "A", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 1}
+      }
+    },
+    "TPS7A0533PDBVR": {
+      "manufacturer": "Texas Instruments",
+      "role": "tier1_pass_candidate",
+      "package_code": "SOT-23-5 (DBV)",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "pin_map": {"1": "IN", "2": "GND", "3": "EN", "4": "NC", "5": "OUT"},
+      "source_sha256": "5fcd7435577550fafbf8f5c2c3fd45e789303a853fec160f46fc6bb202a658fc",
+      "parameters": {
+        "vin_min_v": {"value": "1.4", "unit": "V", "rating_type": "min", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "vin_max_v": {"value": "5.5", "unit": "V", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "vin_abs_max_v": {"value": "6.0", "unit": "V", "rating_type": "abs_max", "evidence_status": "GUARANTEED_BOUND", "page": 6},
+        "vout_nom_v": {"value": "3.3", "unit": "V", "rating_type": "nom", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "vout_tol_pct": {"value": "3.0", "unit": "%", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 7},
+        "iout_max_a": {"value": "0.200", "unit": "A", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "v_dropout_max_v": {"value": "0.235", "unit": "V", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "iq_max_ua": {"value": "3.0", "unit": "uA", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "cout_min_uf": {"value": "0.47", "unit": "uF", "rating_type": "min", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "cout_max_uf": {"value": "47.0", "unit": "uF", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 6},
+        "esr_min_ohm": {"value": "0.001", "unit": "Ohm", "rating_type": "min", "evidence_status": "GUARANTEED_BOUND", "page": 6},
+        "esr_max_ohm": {"value": "0.5", "unit": "Ohm", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 6},
+        "rtheta_ja_c_per_w": {"value": "185.6", "unit": "C/W", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 6},
+        "tj_max_c": {"value": "125.0", "unit": "C", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 6}
+      }
+    },
+    "LP2985-33DBVR": {
+      "manufacturer": "Texas Instruments",
+      "role": "trap_reject_candidate",
+      "package_code": "SOT-23-5 (DBV)",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "pin_map": {"1": "IN", "2": "GND", "3": "ON/OFF", "4": "BYPASS", "5": "OUT"},
+      "source_sha256": "29a9758cb28a12c1990cb8dba96cb792554906f00fe625aa310bc6cd6ea3f26f",
+      "parameters": {
+        "vin_min_v": {"value": "2.5", "unit": "V", "rating_type": "min", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "vin_max_v": {"value": "16.0", "unit": "V", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "vin_abs_max_v": {"value": "18.0", "unit": "V", "rating_type": "abs_max", "evidence_status": "GUARANTEED_BOUND", "page": 4},
+        "vout_nom_v": {"value": "3.3", "unit": "V", "rating_type": "nom", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "vout_tol_pct": {"value": "1.5", "unit": "%", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 5},
+        "iout_max_a": {"value": "0.150", "unit": "A", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 1},
+        "v_dropout_max_v": {"value": "0.575", "unit": "V", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 6},
+        "iq_max_ua": {"value": "95.0", "unit": "uA", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 6},
+        "cout_min_uf": {"value": "2.2", "unit": "uF", "rating_type": "min", "evidence_status": "GUARANTEED_BOUND", "page": 3},
+        "cout_max_uf": {"value": "47.0", "unit": "uF", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 3},
+        "esr_min_ohm": {"value": "0.010", "unit": "Ohm", "rating_type": "min", "evidence_status": "GUARANTEED_BOUND", "page": 3},
+        "esr_max_ohm": {"value": "1.0", "unit": "Ohm", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 3},
+        "rtheta_ja_c_per_w": {"value": "178.6", "unit": "C/W", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 5},
+        "tj_max_c": {"value": "150.0", "unit": "C", "rating_type": "max", "evidence_status": "GUARANTEED_BOUND", "page": 4}
+      }
+    }
+  }
+}
