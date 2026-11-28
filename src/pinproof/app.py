@@ -176,6 +176,7 @@ def build_pinproof_app(
     *,
     pcn_path: Path | None = None,
     audit_log_path: Path = Path("audit_logs/pinproof_audit.jsonl"),
+    offline: bool = True,
     trigger: PcnTrigger | None = None,
     extractor: EvidenceExtractor | None = None,
     verifier: VerificationKernel | None = None,
@@ -185,25 +186,24 @@ def build_pinproof_app(
     audit: AuditLogger | None = None,
     monitor: MonitorBus | None = None,
 ) -> tuple[Any, OrchestratorDeps]:
-    """Build the PinProof LangGraph application with injected or default subsystems."""
+    """Build the PinProof LangGraph application with injected or real subsystem defaults."""
+    from pinproof.evidence import DoclingEvidenceExtractor
+    from pinproof.kicad import DefaultTier1PolicyGate, KiCadEcoStager
+
     ks = kill_switch or _DefaultKillSwitch()
-    pg = policy_gate or _DefaultPolicyGate(ks)
+    pg = policy_gate or DefaultTier1PolicyGate()
     al = audit or _DefaultJsonlAuditLogger(audit_log_path)
     mb = monitor or _DefaultMonitorBus()
     vk = verifier or Z3LdoVerifier()
     tr = trigger or _DefaultFilePcnTrigger(pcn_path)
-
-    if extractor is None or stager is None:
-        raise ValueError(
-            "Both 'extractor' (Person 2) and 'stager' (Person 3) must be provided "
-            "or wired after branch integration."
-        )
+    ex = extractor or DoclingEvidenceExtractor(offline_mode=offline)
+    st = stager or KiCadEcoStager(policy_gate=pg, kill_switch=ks)
 
     deps = OrchestratorDeps(
         trigger=tr,
-        extractor=extractor,
+        extractor=ex,
         verifier=vk,
-        stager=stager,
+        stager=st,
         policy_gate=pg,
         kill_switch=ks,
         audit=al,

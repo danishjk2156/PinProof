@@ -82,9 +82,124 @@
       "symbols": []
     },
     {
+      "id": "src.pinproof.evidence.docling_worker",
+      "file": "src/pinproof/evidence/docling_worker.py",
+      "symbols": [
+        "_apply_posix_limits",
+        "parse_pdf_with_docling",
+        "main"
+      ]
+    },
+    {
+      "id": "src.pinproof.evidence.extractor",
+      "file": "src/pinproof/evidence/extractor.py",
+      "symbols": [
+        "SchemaMapper",
+        "DoclingEvidenceExtractor"
+      ]
+    },
+    {
+      "id": "src.pinproof.evidence.parser",
+      "file": "src/pinproof/evidence/parser.py",
+      "symbols": [
+        "ParsedTextBlock",
+        "PdfParseResult",
+        "compute_sha256",
+        "_terminate_process_group",
+        "DoclingSubprocessParser"
+      ]
+    },
+    {
+      "id": "src.pinproof.evidence.validator",
+      "file": "src/pinproof/evidence/validator.py",
+      "symbols": [
+        "_contains_injection",
+        "_value_in_verbatim",
+        "EvidenceValidator",
+        "load_board_constraints",
+        "load_manifest",
+        "load_gold_parameters"
+      ]
+    },
+    {
       "id": "src.pinproof.kicad.__init__",
       "file": "src/pinproof/kicad/__init__.py",
       "symbols": []
+    },
+    {
+      "id": "src.pinproof.kicad.cli",
+      "file": "src/pinproof/kicad/cli.py",
+      "symbols": [
+        "KiCadCliError",
+        "KiCadCliNotFoundError",
+        "KiCadProcessKilledError",
+        "KiCadCliTimeoutError",
+        "SubprocessResult",
+        "ViolationRecord",
+        "compute_file_sha256",
+        "compute_project_sha256_map",
+        "verify_project_sha256_unchanged",
+        "_terminate_process_group",
+        "run_isolated_subprocess",
+        "extract_erc_violations",
+        "extract_drc_violations",
+        "count_error_violations",
+        "diff_new_error_violations",
+        "KiCadCliRunner"
+      ]
+    },
+    {
+      "id": "src.pinproof.kicad.context",
+      "file": "src/pinproof/kicad/context.py",
+      "symbols": [
+        "KiCadProjectFiles",
+        "ParsedNetlist",
+        "NetlistDiffResult",
+        "discover_project_files",
+        "_child_scalar",
+        "_attr_value",
+        "parse_kicad_sexpr_netlist",
+        "canonicalize_netlist",
+        "compare_canonical_netlists",
+        "parse_bom_csv",
+        "diff_bom_csv",
+        "_read_schematic_symbol_metadata",
+        "_extract_lib_symbol_pins",
+        "derive_offline_netlist_and_bom",
+        "KiCadContextExtractor"
+      ]
+    },
+    {
+      "id": "src.pinproof.kicad.eco_stager",
+      "file": "src/pinproof/kicad/eco_stager.py",
+      "symbols": [
+        "_sanitize_run_id",
+        "DefaultTier1PolicyGate",
+        "KiCadEcoStager"
+      ]
+    },
+    {
+      "id": "src.pinproof.kicad.sexpr_patcher",
+      "file": "src/pinproof/kicad/sexpr_patcher.py",
+      "symbols": [
+        "SExprPatchError",
+        "DisallowedFieldPatchError",
+        "SymbolNotFoundError",
+        "SExprNode",
+        "PatchResult",
+        "escape_sexpr_string",
+        "parse_sexpr",
+        "_get_kicad_sch_root",
+        "find_placed_symbols",
+        "get_symbol_property_nodes",
+        "get_symbol_properties",
+        "_find_target_symbol",
+        "_infer_line_indent",
+        "_format_new_property_block",
+        "verify_lossless_patch",
+        "patch_schematic_metadata",
+        "patch_schematic_file"
+      ]
     },
     {
       "id": "src.pinproof.monitor.__init__",
@@ -159,8 +274,23 @@
       "kind": "imports"
     },
     {
+      "from": "src.pinproof.app",
+      "to": "pinproof.evidence",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.app",
+      "to": "pinproof.kicad",
+      "kind": "imports"
+    },
+    {
       "from": "src.pinproof.cli",
       "to": "pinproof.app",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.cli",
+      "to": "pinproof.contracts",
       "kind": "imports"
     },
     {
@@ -176,6 +306,101 @@
     {
       "from": "src.pinproof.contracts.interfaces",
       "to": "pinproof.contracts.models",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.evidence.__init__",
+      "to": "pinproof.evidence.extractor",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.evidence.__init__",
+      "to": "pinproof.evidence.parser",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.evidence.__init__",
+      "to": "pinproof.evidence.validator",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.evidence.extractor",
+      "to": "pinproof.contracts",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.evidence.extractor",
+      "to": "pinproof.evidence.parser",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.evidence.extractor",
+      "to": "pinproof.evidence.validator",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.evidence.validator",
+      "to": "pinproof.contracts",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.kicad.__init__",
+      "to": "pinproof.kicad.cli",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.kicad.__init__",
+      "to": "pinproof.kicad.context",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.kicad.__init__",
+      "to": "pinproof.kicad.eco_stager",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.kicad.__init__",
+      "to": "pinproof.kicad.sexpr_patcher",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.kicad.cli",
+      "to": "pinproof.contracts",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.kicad.context",
+      "to": "pinproof.contracts",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.kicad.context",
+      "to": "pinproof.kicad.cli",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.kicad.context",
+      "to": "pinproof.kicad.sexpr_patcher",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.kicad.eco_stager",
+      "to": "pinproof.contracts",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.kicad.eco_stager",
+      "to": "pinproof.kicad.cli",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.kicad.eco_stager",
+      "to": "pinproof.kicad.context",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.kicad.eco_stager",
+      "to": "pinproof.kicad.sexpr_patcher",
       "kind": "imports"
     },
     {

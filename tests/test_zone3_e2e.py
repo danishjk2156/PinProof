@@ -34,7 +34,6 @@ from zone3.audit_log import (
 )
 from zone3.kill_switch import (
     authorize_and_execute_commit,
-    cleanup_branch,
     deregister_execution,
     get_current_epoch,
     init_kill_switch_db,
@@ -56,13 +55,23 @@ from zone3.orchestrator import run_scenario
 @pytest.fixture(autouse=True)
 def fresh_db():
     """Wipe and re-create the test database before every test."""
-    if TEST_DB.exists():
-        TEST_DB.unlink()
+    import gc
+
+    def _wipe():
+        gc.collect()
+        for suffix in ("", "-wal", "-shm"):
+            p = Path(f"{TEST_DB}{suffix}")
+            if p.exists():
+                try:
+                    p.unlink()
+                except PermissionError:
+                    pass
+
+    _wipe()
     init_db()
     init_kill_switch_db()
     yield
-    if TEST_DB.exists():
-        TEST_DB.unlink()
+    _wipe()
 
 
 @pytest.fixture(autouse=True)

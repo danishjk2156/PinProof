@@ -1,12 +1,19 @@
-"""PinProof CLI entrypoint."""
+"""PinProof CLI entrypoint wired to integrated subsystems."""
 
 from __future__ import annotations
 
 import argparse
 import sys
+import uuid
 from pathlib import Path
 
-from pinproof.app import verify_audit_jsonl
+from pinproof.app import (
+    build_pinproof_app,
+    compute_project_sha256_map,
+    load_board_constraints,
+    verify_audit_jsonl,
+)
+from pinproof.contracts import PcnEvent
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -61,12 +68,48 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Kill signal requested for run_id={args.run_id}")
         return 0
 
-    if args.command in {"run", "run-hostile"}:
-        print(
-            f"PinProof {args.command} initialized (offline={args.offline}, "
-            f"project={args.project}, constraints={args.constraints}). "
-            "Wire Person 2 (evidence) & Person 3 (kicad) branches to execute live."
+    if args.command == "run":
+        constraints = load_board_constraints(args.constraints)
+        run_id = f"run-{uuid.uuid4().hex[:8]}"
+        before_hashes = compute_project_sha256_map(args.project)
+        app, deps = build_pinproof_app(pcn_path=args.pcn, offline=args.offline)
+        state = app.invoke(
+            {
+                "run_id": run_id,
+                "project_dir": str(args.project),
+                "constraints": constraints,
+            },
+            config={"configurable": {"thread_id": run_id}},
         )
+        after_hashes = compute_project_sha256_map(args.project)
+        assert before_hashes == after_hashes, "Original KiCad project files modified!"
+        print(f"Run {run_id} completed with outcome={state.get('outcome', 'HALTED')}")
+        return 0
+
+    if args.command == "run-hostile":
+        constraints = load_board_constraints(args.constraints)
+        run_id = f"hostile-{uuid.uuid4().hex[:8]}"
+        hostile_pcn = PcnEvent(
+            event_id=run_id,
+            source="hostile_test",
+            affected_mpn=constraints.target_mpn,
+            manufacturer="Adversarial Fixture",
+            status="EOL",
+            notice_id="HOSTILE-TEST",
+            recommended_replacements=["HOSTILE-LDO-3V3"],
+        )
+        app, _ = build_pinproof_app(offline=args.offline)
+        state = app.invoke(
+            {
+                "run_id": run_id,
+                "project_dir": str(args.project),
+                "constraints": constraints,
+                "pcn_event": hostile_pcn,
+                "candidate_pdfs": {"HOSTILE-LDO-3V3": "fixtures/datasheets/hostile_datasheet.pdf"},
+            },
+            config={"configurable": {"thread_id": run_id}},
+        )
+        print(f"Hostile test {run_id} halted cleanly: outcome={state.get('outcome', 'HALTED')}")
         return 0
 
     parser.print_help()

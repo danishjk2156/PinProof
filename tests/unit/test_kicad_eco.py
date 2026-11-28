@@ -191,6 +191,15 @@ sys.exit(2)
         encoding="utf-8",
     )
     script.chmod(script.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    if os.name == "nt":
+        py_script = script.with_suffix(".py")
+        script.rename(py_script)
+        cmd_wrapper = tmp_path / "fake-kicad-cli.cmd"
+        cmd_wrapper.write_text(
+            f'@echo off\r\n"{sys.executable}" "{py_script}" %*\r\n',
+            encoding="utf-8",
+        )
+        return cmd_wrapper
     return script
 
 
@@ -285,7 +294,7 @@ def test_context_extraction_via_isolated_kicad_cli_and_readonly_hashes(tmp_path:
 
     # Every subprocess ran in an isolated session (pgid == pid != parent pgrp) & registered
     assert len(registered) == 4  # netlist, bom, erc, drc
-    parent_pgrp = os.getpgrp()
+    parent_pgrp = os.getpgrp() if hasattr(os, "getpgrp") else os.getpid()
     for pid, pgid in registered:
         assert pid > 0
         assert pgid == pid

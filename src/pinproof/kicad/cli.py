@@ -112,7 +112,7 @@ def verify_project_sha256_unchanged(
 
 def _terminate_process_group(pgid: int, proc: subprocess.Popen[str]) -> None:
     """Terminate an entire POSIX process group cleanly (SIGTERM then SIGKILL)."""
-    if pgid > 0:
+    if pgid > 0 and hasattr(os, "killpg"):
         try:
             os.killpg(pgid, signal.SIGTERM)
         except ProcessLookupError:
@@ -128,7 +128,7 @@ def _terminate_process_group(pgid: int, proc: subprocess.Popen[str]) -> None:
     except subprocess.TimeoutExpired:
         pass
 
-    if pgid > 0:
+    if pgid > 0 and hasattr(os, "killpg"):
         try:
             os.killpg(pgid, signal.SIGKILL)
         except ProcessLookupError:
@@ -181,7 +181,7 @@ def run_isolated_subprocess(
     )
 
     try:
-        pgid = os.getpgid(proc.pid)
+        pgid = os.getpgid(proc.pid) if hasattr(os, "getpgid") else proc.pid
     except ProcessLookupError:
         pgid = proc.pid
 

@@ -15,13 +15,14 @@ Exposed routes (registered in orchestrator.py):
 
 import hashlib
 import json
+import os
 import sqlite3
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-DB_PATH = Path("pinproof.db")
+DB_PATH = Path(os.environ.get("DB_PATH", "pinproof.db"))
 _lock = threading.Lock()
 
 GENESIS_HASH = "0" * 64  # Deterministic chain anchor

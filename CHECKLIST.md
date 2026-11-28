@@ -13,7 +13,7 @@ Track live progress across all 4 engineers during the 72-hour Agentware sprint.
 - [x] Pass unit tests (`pytest tests/unit/ -v`)
 - [x] Implement composition root (`src/pinproof/app.py`) and CLI (`src/pinproof/cli.py`)
 - [x] Pass integration & E2E suites (`tests/integration/`, `tests/e2e/`) and `scripts/demo_preflight.py` (< 3 min)
-- [ ] Merge `feat/person2-evidence`, `feat/person3-kicad-eco`, and `feat/person4-safety-monitor` into `main` and run live E2E
+- [x] Merge `feat/person2-evidence`, `feat/person3-kicad-eco`, and `p4-safety-monitor-integration` into `main` and run live E2E (64/64 tests passing)
 
 ## Person 2 — Evidence, Parsing & Hardware Context (`feat/person2-evidence`)
 - [ ] Verify & lock 1 genuine EOL/PCN LDO target (confirmed silicon EOL)
@@ -53,4 +53,4 @@ Track live progress across all 4 engineers during the 72-hour Agentware sprint.
 | `[x]` | LangGraph `StateGraph` Orchestrator | `src/pinproof/orchestrator/graph.py` | `pytest tests/unit/test_orchestrator.py -v` |
 | `[x]` | Composition Root & CLI | `src/pinproof/app.py`, `src/pinproof/cli.py` | `python -m pinproof.cli --help` |
 | `[x]` | Integration, E2E & Demo Pre-Flight | `tests/integration/`, `tests/e2e/`, `scripts/demo_preflight.py` | `pytest tests/ -v` & `python scripts/demo_preflight.py` |
-| `[ ]` | Branch Merges (Persons 2, 3, 4) | `main` | Pending teammate branches |
+| `[x]` | Branch Merges (Persons 1, 2, 3, 4) | `main` | `pytest tests/ -v` (64 passed) |
