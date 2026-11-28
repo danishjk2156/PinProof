@@ -42,8 +42,16 @@ htmlcov/
 .pinproof_worktrees/
 audit_logs/
 eco_bundles/
+pinproof.db*
+*.kicad_prl
 *.jsonl
 !fixtures/**/*.jsonl
+
+# Frontend & Browser artifacts
+frontend/node_modules/
+frontend/dist/
+.playwright-mcp/
+uploads/
 
 # IDE / OS
 .vscode/

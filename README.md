@@ -27,12 +27,38 @@ git checkout -b feat/personX-your-feature
 
 ---
 
-## Quickstart
+## Quickstart (< 15 Minutes)
 
+### 1. Python Backend & CLI Setup
 ```bash
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
-pytest tests/unit/ -v
+pytest -q
+```
+
+### 2. Start the Backend API Server
+```bash
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+### 3. Start the React Safety Console (Dev) or Serve Production Bundle
+```bash
+npm --prefix frontend install
+npm --prefix frontend run build
+npm --prefix frontend run dev -- --port 5173 --host 127.0.0.1
+```
+Open **`http://127.0.0.1:5173/`** in your browser (or **`http://127.0.0.1:8000/`** once `frontend/dist/` is built, as FastAPI mounts it automatically).
+
+### 4. CLI Usage
+```bash
+# Run qualification on a KiCad 10 project + constraints + PCN
+pinproof run --pcn <pcn.json> --project <kicad_project_dir> --constraints <board_constraints.yaml> --offline
+
+# Verify tamper-evident SHA-256 audit log
+pinproof audit verify <audit_log.jsonl>
 ```
 
 ### Offline / Reproducible Mode
-PinProof supports `--offline` execution using verified local datasheet fixtures so judges and teammates can run the full pipeline deterministically without paid LLM API keys.
+PinProof supports `--offline` CLI execution and an in-browser **Demo Simulator** toggle using verified local datasheet fixtures so judges and teammates can run the full pipeline deterministically without paid LLM API keys. See [AGENT.md](AGENT.md) for full agent architecture and tool documentation.

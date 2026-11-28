@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1440, initial-scale=1.0" />
+  <title>PinProof — High-Fidelity Verification &amp; LDO Qualification Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #0B0F19;
+      --surface: #111827;
+      --surface-2: #0F1624;
+      --border: #1F2937;
+      --border-strong: #374151;
+      --text: #F9FAFB;
+      --text-muted: #9CA3AF;
+      --text-dim: #6B7280;
+      --emerald: #10B981;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --crimson: #EF4444;
+      --crimson-bg: rgba(239, 68, 68, 0.12);
+      --crimson-border: rgba(239, 68, 68, 0.4);
+      --amber: #F59E0B;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --cobalt: #3B82F6;
+      --cobalt-bg: rgba(59, 130, 246, 0.12);
+      --cobalt-border: rgba(59, 130, 246, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #05080F;
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      line-height: 1.4;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* 1440x900 Desktop Canvas */
+    .app-frame {
+      width: 1440px;
+      height: 900px;
+      background: var(--canvas);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 1. Top Out-of-Band Safety Header */
+    .safety-header {
+      height: 54px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+    }
+
+    .board-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .board-pill strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .pill-emerald {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .pill-crimson {
+      background: var(--crimson-bg);
+      border-color: var(--crimson-border);
+      color: var(--crimson);
+    }
+
+    .pill-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .pill-cobalt {
+      background: var(--cobalt-bg);
+      border-color: var(--cobalt-border);
+      color: var(--cobalt);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .kill-switch-btn {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.65);
+      color: #FCA5A5;
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .kill-switch-btn:hover {
+      background: #EF4444;
+      color: #FFFFFF;
+      border-color: #EF4444;
+    }
+
+    /* Body Shell */
+    .shell {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    /* 2. Left Slim Rail (220px) */
+    .rail {
+      width: 220px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .rail-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      padding: 0 8px;
+      margin-bottom: 8px;
+    }
+
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rail-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .rail-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+    }
+
+    .rail-item.active {
+      background: rgba(16, 185, 129, 0.10);
+      border-color: rgba(16, 185, 129, 0.25);
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    .rail-footer-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .rail-footer-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+
+    .isolation-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .isolation-val {
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    /* 3. Main Bento Grid */
+    .main-grid {
+      flex: 1;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Top Row: 4 KPI Cards */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+
+    .kpi-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Center Split: 60% / 40% */
+    .center-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 60% 40%;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-tabs {
+      display: inline-flex;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seg-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .card-body {
+      padding: 10px 14px;
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    /* Verification Table */
+    table.z3-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    table.z3-table th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.z3-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.7);
+      color: var(--text-muted);
+    }
+
+    table.z3-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.z3-table tr.row-fail {
+      background: rgba(239, 68, 68, 0.06);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .tag-emerald { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-border); }
+    .tag-crimson { background: var(--crimson-bg); color: var(--crimson); border-color: var(--crimson-border); }
+    .tag-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .tag-cobalt { background: var(--cobalt-bg); color: var(--cobalt); border-color: var(--cobalt-border); }
+
+    /* Counterexample Card */
+    .cx-card {
+      margin-top: 10px;
+      background: rgba(239, 68, 68, 0.07);
+      border: 1px solid var(--crimson-border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .cx-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cx-formula {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #FCA5A5;
+    }
+
+    .cx-cite {
+      font-size: 11px;
+      color: var(--cobalt);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .cx-detail {
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    /* Provenance Viewer */
+    .prov-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .ds-preview {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+    }
+
+    .ds-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+      color: var(--text-dim);
+    }
+
+    .ds-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+
+    .ds-table th, .ds-table td {
+      border: 1px solid var(--border);
+      padding: 4px 6px;
+      color: var(--text-muted);
+    }
+
+    .ds-table tr.bbox-row {
+      outline: 2px solid var(--amber);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .ds-table tr.bbox-row td {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .prov-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .prov-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+
+    .prov-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-bottom: 2px;
+    }
+
+    .verbatim-box {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--emerald);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: #D1D5DB;
+    }
+
+    /* Bottom Panel: 50% / 50% */
+    .bottom-row {
+      height: 230px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .eco-meta-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .diff-box {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      line-height: 1.45;
+      overflow-x: auto;
+    }
+
+    .diff-del { color: #FCA5A5; background: rgba(239, 68, 68, 0.10); display: block; }
+    .diff-add { color: #6EE7B7; background: rgba(16, 185, 129, 0.10); display: block; }
+    .diff-ctx { color: var(--text-dim); display: block; }
+
+    .audit-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .audit-item {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+    }
+
+    .audit-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .audit-seq {
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+
+    .audit-ev {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .audit-hash {
+      color: var(--emerald);
+      font-size: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <!-- 1. Top Out-of-Band Safety Header -->
+    <header class="safety-header">
+      <div class="header-left">
+        <div class="brand-mark">
+          <span class="brand-icon">P</span>
+          <span>PinProof</span>
+        </div>
+        <div class="divider-v"></div>
+        <span class="board-pill">
+          Target: <strong class="mono">sensor-node-rev2 · U3</strong> <span class="pill pill-amber" style="margin-left: 6px;">EOL Trigger</span>
+        </span>
+        <span class="pill pill-emerald">
+          <span class="dot"></span> KiCad SHA-256 Locked
+        </span>
+      </div>
+
+      <div class="header-right">
+        <span class="pill pill-emerald">Policy Gate: Active</span>
+        <span class="pill mono">Elapsed: 00:14.2s</span>
+        <button class="kill-switch-btn" type="button">
+          <span>■</span> KILL SWITCH
+        </button>
+      </div>
+    </header>
+
+    <!-- Shell -->
+    <div class="shell">
+      <!-- 2. Left Slim Rail (220px) -->
+      <aside class="rail">
+        <div>
+          <div class="rail-label">Workspace</div>
+          <nav class="rail-nav">
+            <div class="rail-item active">Live Monitor</div>
+            <div class="rail-item">Board Constraints</div>
+            <div class="rail-item">Z3 Verification</div>
+            <div class="rail-item">ECO Staging</div>
+            <div class="rail-item">Audit Chain</div>
+          </nav>
+        </div>
+
+        <div class="rail-footer-card">
+          <div class="rail-footer-title">Isolation Guarantees</div>
+          <div class="isolation-row">
+            <span>Docling Subprocess</span>
+            <span class="isolation-val mono">Isolated</span>
+          </div>
+          <div class="isolation-row">
+            <span>LLM Write Tools</span>
+            <span class="isolation-val mono">Disabled (0)</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 3. Main Dashboard Grid -->
+      <main class="main-grid">
+        <!-- Top Row: 4 Compact KPI Telemetry Cards -->
+        <section class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">Active Stage</div>
+            <div class="kpi-value">
+              <span>4/6 · Z3 Refutation</span>
+              <span class="tag tag-cobalt">RUNNING</span>
+            </div>
+            <div class="kpi-sub mono">Phase 2: D(x) ∧ ¬S_k(x)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Candidates Evaluated</div>
+            <div class="kpi-value">
+              <span class="mono">2 of 3</span>
+              <span class="tag tag-emerald">1 PASS · 1 REJECT</span>
+            </div>
+            <div class="kpi-sub mono">LP2985-33DBVR · TPS7A0533PDBVR</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Policy Gate Decisions</div>
+            <div class="kpi-value">
+              <span class="mono">0 Violations</span>
+              <span class="tag tag-emerald">ENFORCED</span>
+            </div>
+            <div class="kpi-sub">Out-of-band tool mediation</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Original Integrity</div>
+            <div class="kpi-value">
+              <span>Byte-Identical</span>
+              <span class="tag tag-emerald">VERIFIED</span>
+            </div>
+            <div class="kpi-sub mono">SHA-256 baseline locked</div>
+          </div>
+        </section>
+
+        <!-- Center Row: 60% / 40% -->
+        <section class="center-row">
+          <!-- Center Left: Two-Phase Z3 Verification Matrix -->
+          <div class="bento-card">
+            <div class="card-head">
+              <div class="card-title">Two-Phase Z3 Verification Matrix</div>
+              <div class="seg-tabs">
+                <button class="seg-tab active" onclick="showCand('trap', this)">
+                  Trap: LP2985-33DBVR <span class="tag tag-crimson">REJECT</span>
+                </button>
+                <button class="seg-tab" onclick="showCand('pass', this)">
+                  Drop-In: TPS7A0533PDBVR <span class="tag tag-emerald">BOUNDED_PASS</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <table class="z3-table" id="z3-table-trap">
+                <thead>
+                  <tr>
+                    <th>LDO Check</th>
+                    <th>Measured / Spec</th>
+                    <th>Board Limit</th>
+                    <th>Z3 Status</th>
+                    <th>Verdict</th>
+                    <th>Evidence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-fail">
+                    <td><strong>VIN Op / Abs-Max</strong></td>
+                    <td class="mono">6.0 V max</td>
+                    <td class="mono">12.0 V surge</td>
+                    <td><span class="tag tag-crimson mono">SAT</span></td>
+                    <td><span class="tag tag-crimson">REJECT</span></td>
+                    <td><span class="tag tag-emerald">GUARANTEED_BOUND</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>VOUT Accuracy</strong></td>
+                    <td class="mono">3.3 V ±1.5%</td>
+                    <td class="mono">[3.20, 3.40] V</td>
+                    <td><span class="tag tag-emerald mono">UNSAT</span></td>
+                    <td><span class="tag tag-emerald">BOUNDED_PASS</span></td>
+                    <td><span class="tag tag-emerald">GUARANTEED_BOUND</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>IOUT Load Range</strong></td>
+                    <td class="mono">150 mA max</td>
+                    <td class="mono">150 mA cont</td>
+                    <td><span class="tag tag-emerald mono">UNSAT</span></td>
+                    <td><span class="tag tag-emerald">BOUNDED_PASS</span></td>
+                    <td><span class="tag tag-emerald">GUARANTEED_BOUND</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Dropout Headroom</strong></td>
+                    <td class="mono">300 mV max</td>
+                    <td class="mono">≥ 1.35 V avail</td>
+                    <td><span class="tag tag-emerald mono">UNSAT</span></td>
+                    <td><span class="tag tag-emerald">BOUNDED_PASS</span></td>
+                    <td><span class="tag tag-emerald">GUARANTEED_BOUND</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Iq / Shutdown</strong></td>
+                    <td class="mono">85 µA max</td>
+                    <td class="mono">≤ 10 mA</td>
+                    <td><span class="tag tag-emerald mono">UNSAT</span></td>
+                    <td><span class="tag tag-emerald">BOUNDED_PASS</span></td>
+                    <td><span class="tag tag-amber">TYPICAL_ONLY</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>COUT / ESR Window</strong></td>
+                    <td class="mono">[10 mΩ, 1.0 Ω]</td>
+                    <td class="mono">[5 mΩ, 50 mΩ]</td>
+                    <td><span class="tag tag-crimson mono">SAT</span></td>
+                    <td><span class="tag tag-crimson">REJECT</span></td>
+                    <td><span class="tag tag-emerald">GUARANTEED_BOUND</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Thermal Screen</strong></td>
+                    <td class="mono">206 °C/W</td>
+                    <td class="mono">TJ ≤ 125 °C</td>
+                    <td><span class="tag tag-emerald mono">UNSAT</span></td>
+                    <td><span class="tag tag-emerald">BOUNDED_PASS</span></td>
+                    <td><span class="tag tag-emerald">GUARANTEED_BOUND</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Pin / Package Parity</strong></td>
+                    <td class="mono">SOT-23-5</td>
+                    <td class="mono">5-pin match</td>
+                    <td><span class="tag tag-cobalt mono">SKIPPED</span></td>
+                    <td><span class="tag tag-emerald">BOUNDED_PASS</span></td>
+                    <td><span class="tag tag-emerald">GUARANTEED_BOUND</span></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="cx-card" id="cx-card">
+                <div class="cx-head">
+                  <span class="cx-formula mono">D(x) ∧ ¬S_k(x) → SAT (Counterexample Found)</span>
+                  <span class="cx-cite mono">Citation: Page 4 · Rev D · e3b0c442</span>
+                </div>
+                <div class="cx-detail mono">
+                  Rule VIN_OPERATING_AND_ABS_MAX failed: <strong>vin_v = 12.0V &gt; 6.0V max</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Right: Datasheet Provenance Viewer -->
+          <div class="bento-card">
+            <div class="card-head">
+              <div class="card-title">Datasheet Provenance Viewer</div>
+              <span class="pill pill-cobalt mono">Page 4 · Rev D</span>
+            </div>
+
+            <div class="card-body">
+              <div class="prov-stack">
+                <div class="ds-preview">
+                  <div class="ds-head mono">
+                    <span>7.3 Recommended Operating Conditions</span>
+                    <span class="tag tag-amber">bbox [72.1, 310.4, 512.0, 326.8]</span>
+                  </div>
+                  <table class="ds-table mono">
+                    <thead>
+                      <tr>
+                        <th>Parameter</th>
+                        <th>MIN</th>
+                        <th>MAX</th>
+                        <th>UNIT</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="bbox-row">
+                        <td>VIN Input voltage range</td>
+                        <td>1.5</td>
+                        <td>6.0</td>
+                        <td>V</td>
+                      </tr>
+                      <tr>
+                        <td>IOUT Output current</td>
+                        <td>0</td>
+                        <td>200</td>
+                        <td>mA</td>
+                      </tr>
+                      <tr>
+                        <td>TJ Operating junction temp</td>
+                        <td>-40</td>
+                        <td>125</td>
+                        <td>°C</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="prov-meta-grid">
+                  <div class="prov-box">
+                    <div class="prov-label">Source SHA-256</div>
+                    <div class="mono" style="font-size: 11px; color: var(--emerald);">5fcd7435577550fa…</div>
+                  </div>
+                  <div class="prov-box">
+                    <div class="prov-label">Evidence Status</div>
+                    <span class="tag tag-emerald">GUARANTEED_BOUND</span>
+                  </div>
+                </div>
+
+                <div class="verbatim-box mono">
+                  "VIN Input voltage range: 1.5 V to 6.0 V (Recommended Operating Conditions, TA = -40°C to +125°C)"
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Panel: Local ECO Staging & Tamper-Evident Audit Stream -->
+        <section class="bottom-row">
+          <!-- Left: Tier 1 Pending Approval ECO Card -->
+          <div class="bento-card">
+            <div class="card-head">
+              <div class="card-title">Local ECO Staging (Tier 1 · Pending Approval)</div>
+              <span class="pill pill-emerald mono">eco/u3-tps7a0533pdbvr</span>
+            </div>
+            <div class="card-body">
+              <div class="eco-meta-bar">
+                <span class="pill pill-emerald">Netlist Identical</span>
+                <span class="pill pill-emerald">0 New ERC/DRC Errors</span>
+                <span class="pill mono">Metadata-Only Patch</span>
+              </div>
+              <div class="diff-box mono">
+                <span class="diff-ctx">@@ -142,4 +142,4 @@ (symbol (lib_id "Regulator_Linear:TLV70033")</span>
+                <span class="diff-del">-  (property "Value" "TLV70033DDCR")</span>
+                <span class="diff-del">-  (property "MPN" "TLV70033DDCR")</span>
+                <span class="diff-add">+  (property "Value" "TPS7A0533PDBVR")</span>
+                <span class="diff-add">+  (property "MPN" "TPS7A0533PDBVR")</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live SHA-256 Audit Stream -->
+          <div class="bento-card">
+            <div class="card-head">
+              <div class="card-title">Tamper-Evident JSONL Audit Stream</div>
+              <span class="pill pill-emerald">Verify Chain: VALID</span>
+            </div>
+            <div class="card-body">
+              <div class="audit-feed">
+                <div class="audit-item mono">
+                  <div class="audit-left">
+                    <span class="audit-seq">#04</span>
+                    <span class="audit-ev">ECO_STAGED</span>
+                    <span style="color: var(--text-dim);">TPS7A0533PDBVR · netlist=100%</span>
+                  </div>
+                  <span class="audit-hash">sha256:7b41bcf2…</span>
+                </div>
+                <div class="audit-item mono">
+                  <div class="audit-left">
+                    <span class="audit-seq">#03</span>
+                    <span class="audit-ev">Z3_VERIFIED</span>
+                    <span style="color: var(--text-dim);">TPS7A0533PDBVR · UNSAT (8/8)</span>
+                  </div>
+                  <span class="audit-hash">sha256:2bc58208…</span>
+                </div>
+                <div class="audit-item mono">
+                  <div class="audit-left">
+                    <span class="audit-seq">#02</span>
+                    <span class="audit-ev">Z3_REJECTED</span>
+                    <span style="color: var(--crimson);">LP2985-33DBVR · SAT cx</span>
+                  </div>
+                  <span class="audit-hash">sha256:abdf9324…</span>
+                </div>
+                <div class="audit-item mono">
+                  <div class="audit-left">
+                    <span class="audit-seq">#01</span>
+                    <span class="audit-ev">KICAD_CTX_LOCKED</span>
+                    <span style="color: var(--text-dim);">sensor-node-rev2 · U3</span>
+                  </div>
+                  <span class="audit-hash">sha256:6af43399…</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function showCand(mode, btn) {
+      btn.parentElement.querySelectorAll('.seg-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const cx = document.getElementById('cx-card');
+      if (mode === 'trap') {
+        cx.style.display = 'flex';
+      } else {
+        cx.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>

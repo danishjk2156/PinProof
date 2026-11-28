@@ -31,14 +31,14 @@ class SchemaMapper:
 
     def __init__(
         self,
-        model: str = "gpt-4o-mini",
+        model: str | None = None,
         api_base: str | None = None,
         api_key: str | None = None,
         timeout_seconds: float = 30.0,
     ) -> None:
-        self.model = model
+        self.model = model or os.environ.get("PINPROOF_LLM_MODEL", "gpt-4o-mini")
         self.api_base = api_base or os.environ.get("PINPROOF_LLM_BASE_URL", "https://api.openai.com/v1")
-        self.api_key = api_key or os.environ.get("OPENAI_API_KEY", "")
+        self.api_key = api_key or os.environ.get("OPENAI_API_KEY") or os.environ.get("GROQ_API_KEY", "")
         self.timeout_seconds = timeout_seconds
 
     def map_to_candidate(

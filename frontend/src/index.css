@@ -1,23 +1,42 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-* { box-sizing: border-box; }
-
-body {
-  font-family: 'Inter', sans-serif;
-  background: #030712;
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-.font-mono {
-  font-family: 'JetBrains Mono', monospace;
+@layer base {
+  body {
+    background-color: #050A08;
+    background-image:
+      radial-gradient(ellipse 65% 45% at 55% -10%, rgba(16, 185, 129, 0.14), transparent 65%),
+      radial-gradient(ellipse 40% 35% at 15% 15%, rgba(56, 189, 248, 0.06), transparent 60%),
+      linear-gradient(to right, rgba(16, 185, 129, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(16, 185, 129, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    color: #F8FAFC;
+    font-family: var(--font-sans);
+  }
+
+  body.theme-wireframe {
+    background-color: #F4F6F8;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: #0F172A;
+    filter: grayscale(1) contrast(1.06);
+  }
 }
 
-/* SSE pulse animation */
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-.animate-pulse-dot {
-  animation: pulse-dot 1.5s ease-in-out infinite;
+.ruler-ticks {
+  height: 5px;
+  background-image: repeating-linear-gradient(
+    to right,
+    #1B2A23 0,
+    #1B2A23 1px,
+    transparent 1px,
+    transparent 8px
+  );
+  opacity: 0.75;
 }

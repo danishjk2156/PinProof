@@ -27,7 +27,7 @@ from pinproof.contracts import KillSwitchSupervisor
 ProcessRegistrationCallback = Callable[[int, int], None]
 
 KICAD_PROJECT_EXTENSIONS: frozenset[str] = frozenset(
-    {".kicad_pro", ".kicad_sch", ".kicad_pcb", ".kicad_prl"}
+    {".kicad_pro", ".kicad_sch", ".kicad_pcb"}
 )
 KICAD_PROJECT_FILENAMES: frozenset[str] = frozenset({"sym-lib-table", "fp-lib-table"})
 
@@ -302,12 +302,12 @@ class KiCadCliRunner:
     def __init__(
         self,
         *,
-        kicad_cli_bin: str = "kicad-cli",
+        kicad_cli_bin: str | None = None,
         timeout_s: float = 120.0,
         register_process: ProcessRegistrationCallback | None = None,
         kill_switch: KillSwitchSupervisor | None = None,
     ) -> None:
-        self.kicad_cli_bin = kicad_cli_bin
+        self.kicad_cli_bin = kicad_cli_bin or os.environ.get("KICAD_PATH", "kicad-cli")
         self.timeout_s = timeout_s
         self.register_process = register_process
         self.kill_switch = kill_switch

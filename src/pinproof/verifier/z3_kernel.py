@@ -53,9 +53,15 @@ def _to_z3_real(val: Fraction | float | int) -> z3.RatNumRef:
     return z3.Q(frac.numerator, frac.denominator)
 
 
-def _canonical_pin(raw_label: str) -> str:
+def _canonical_pin(raw_label: str, pin_num: str | None = None) -> str:
     key = raw_label.strip().upper()
-    return PIN_SYNONYMS.get(key, "UNKNOWN")
+    if key in PIN_SYNONYMS:
+        return PIN_SYNONYMS[key]
+    if pin_num is not None and key.endswith(f"_{pin_num.strip().upper()}"):
+        base = key[: -(len(pin_num.strip()) + 1)]
+        if base in PIN_SYNONYMS:
+            return PIN_SYNONYMS[base]
+    return "UNKNOWN"
 
 
 def _model_to_dict(model: z3.ModelRef, vars_map: dict[str, z3.ArithRef]) -> dict[str, str]:
@@ -227,7 +233,7 @@ class Z3LdoVerifier:
         """Check pin-number/function parity (with synonym map) and package/footprint match."""
         # Check for unrecognized pin labels first (fail closed -> INCOMPLETE)
         for pin_num, raw_fn in candidate.pin_map.items():
-            if _canonical_pin(raw_fn) == "UNKNOWN":
+            if _canonical_pin(raw_fn, pin_num) == "UNKNOWN":
                 return RuleCheckResult(
                     rule_id="PHYSICAL_DROPIN_PARITY",
                     status=Verdict.INCOMPLETE,
@@ -235,7 +241,7 @@ class Z3LdoVerifier:
                     message=f"Unrecognized candidate pin {pin_num} label {raw_fn!r}; halting as INCOMPLETE.",
                 )
         for pin_num, raw_fn in kicad_ctx.pin_map.items():
-            if _canonical_pin(raw_fn) == "UNKNOWN":
+            if _canonical_pin(raw_fn, pin_num) == "UNKNOWN":
                 return RuleCheckResult(
                     rule_id="PHYSICAL_DROPIN_PARITY",
                     status=Verdict.INCOMPLETE,
@@ -243,8 +249,8 @@ class Z3LdoVerifier:
                     message=f"Unrecognized KiCad pin {pin_num} label {raw_fn!r}; halting as INCOMPLETE.",
                 )
 
-        cand_pins = {k: _canonical_pin(v) for k, v in candidate.pin_map.items()}
-        kicad_pins = {k: _canonical_pin(v) for k, v in kicad_ctx.pin_map.items()}
+        cand_pins = {k: _canonical_pin(v, k) for k, v in candidate.pin_map.items()}
+        kicad_pins = {k: _canonical_pin(v, k) for k, v in kicad_ctx.pin_map.items()}
 
         pkg_match = (
             candidate.package_code.strip().lower() == kicad_ctx.package_code.strip().lower()

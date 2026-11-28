@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1440, initial-scale=1.0" />
+  <title>PinProof — Desktop Application Wireframe (1440×900)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #e5e5e5;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.35;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* 1440x900 Desktop Wireframe Frame */
+    .wireframe-frame {
+      width: 1440px;
+      height: 900px;
+      background: #ffffff;
+      border: 2px solid #111111;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 1. Top Persistent Safety & Control Bar */
+    .top-bar {
+      height: 52px;
+      width: 100%;
+      border-bottom: 1px solid #111111;
+      background: #f5f5f5;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .top-left, .top-center, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid #111111;
+      padding: 3px 8px;
+      background: #ffffff;
+    }
+
+    .meta-chip {
+      border: 1px solid #666666;
+      background: #ffffff;
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+
+    .badge-locked {
+      border: 1px solid #111111;
+      background: #e5e5e5;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .kill-btn {
+      border: 2px solid #111111;
+      background: #111111;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 11.5px;
+      letter-spacing: 0.03em;
+      padding: 7px 14px;
+      cursor: pointer;
+    }
+
+    /* Body Shell */
+    .body-shell {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    /* 2. Left Sidebar Navigation (220px) */
+    .sidebar {
+      width: 220px;
+      border-right: 1px solid #111111;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      flex-shrink: 0;
+    }
+
+    .nav-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #555555;
+      margin-bottom: 8px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      border: 1px solid #888888;
+      background: #ffffff;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      border: 1px solid #111111;
+      background: #e5e5e5;
+      font-weight: 800;
+    }
+
+    .pcn-mini {
+      border: 1px solid #111111;
+      background: #ffffff;
+      padding: 10px;
+    }
+
+    .pcn-mini-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      border-bottom: 1px solid #cccccc;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+
+    .pcn-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 3px;
+    }
+
+    .placeholder-line {
+      height: 6px;
+      background: #d4d4d4;
+      border: 1px solid #aaaaaa;
+      margin-top: 6px;
+    }
+
+    /* 3. Main Workspace (3-tier vertical layout) */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 14px;
+      gap: 10px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Tier 1: Top Strip — Pipeline Progress Stepper */
+    .stepper {
+      border: 1px solid #111111;
+      background: #fafafa;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .step-node {
+      border: 1px solid #111111;
+      background: #ffffff;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .step-node.done {
+      background: #e5e5e5;
+    }
+
+    .step-node.active {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .step-arrow {
+      font-weight: 700;
+      color: #444444;
+    }
+
+    /* Tier 2: Middle Split Pane (60% / 40%) */
+    .middle-pane {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 60% 40%;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .panel {
+      border: 1px solid #111111;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      border-bottom: 1px solid #111111;
+      background: #f5f5f5;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tab-row {
+      display: flex;
+      border-bottom: 1px solid #111111;
+      background: #fafafa;
+    }
+
+    .tab-btn {
+      border: none;
+      border-right: 1px solid #111111;
+      background: #fafafa;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .panel-body {
+      padding: 8px 10px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Verification Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    th, td {
+      border: 1px solid #999999;
+      padding: 4px 7px;
+      text-align: left;
+    }
+
+    th {
+      background: #efefef;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 10px;
+    }
+
+    .pill-wire {
+      display: inline-block;
+      border: 1px solid #111111;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #ffffff;
+    }
+
+    .pill-wire.solid {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .pill-wire.muted {
+      background: #e5e5e5;
+    }
+
+    .cx-callout {
+      margin-top: 8px;
+      border: 1px dashed #111111;
+      background: #f5f5f5;
+      padding: 7px 10px;
+    }
+
+    .cx-title {
+      font-weight: 800;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    /* Right Column: Provenance Inspector */
+    .provenance-split {
+      display: grid;
+      grid-template-columns: 44% 56%;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .pdf-wire {
+      border: 1px solid #111111;
+      background: #fafafa;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pdf-page-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .pdf-line {
+      height: 6px;
+      background: #d4d4d4;
+      margin-bottom: 5px;
+    }
+
+    .pdf-table-wire {
+      border: 1px solid #666666;
+      padding: 4px;
+      margin: 6px 0;
+      background: #ffffff;
+    }
+
+    .bbox-highlight {
+      border: 2px solid #111111;
+      background: #e5e5e5;
+      padding: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      margin: 3px 0;
+    }
+
+    .meta-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meta-box {
+      border: 1px solid #999999;
+      padding: 5px 7px;
+      background: #ffffff;
+    }
+
+    .meta-label {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      color: #555555;
+      font-weight: 700;
+    }
+
+    .quote-box {
+      border: 1px solid #111111;
+      background: #f5f5f5;
+      padding: 6px;
+      font-size: 10.5px;
+    }
+
+    /* Tier 3: Bottom Drawer / Tabs */
+    .bottom-drawer {
+      height: 235px;
+      border: 1px solid #111111;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .drawer-content {
+      padding: 8px 12px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .eco-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .eco-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .diff-box {
+      border: 1px solid #888888;
+      background: #fafafa;
+      padding: 6px 8px;
+      font-size: 10.5px;
+      white-space: pre-wrap;
+    }
+
+    .btn-wire {
+      border: 1px solid #111111;
+      background: #ffffff;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-wire.disabled {
+      border-style: dashed;
+      color: #666666;
+      background: #f5f5f5;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wireframe-frame">
+    <!-- 1. Top Persistent Safety & Control Bar -->
+    <header class="top-bar">
+      <div class="top-left">
+        <span class="brand">PinProof</span>
+        <span class="meta-chip mono">Run ID: run-20261128-01</span>
+        <span class="meta-chip">Target Board: <strong>sensor-node-rev2 · U3</strong></span>
+        <span class="badge-locked">[LOCKED] Original KiCad SHA-256: Verified</span>
+      </div>
+      <div class="top-center">
+        <span class="meta-chip">Policy Gate: <strong>Active</strong></span>
+        <span class="meta-chip mono">Elapsed: 00:14.2s</span>
+        <span class="meta-chip mono">Budget: 1,420 / 50,000 tok</span>
+      </div>
+      <div class="top-right">
+        <button class="kill-btn" type="button">KILL SWITCH (SIGKILL + Rollback)</button>
+      </div>
+    </header>
+
+    <!-- Body -->
+    <div class="body-shell">
+      <!-- 2. Left Sidebar Navigation (220px) -->
+      <aside class="sidebar">
+        <div>
+          <div class="nav-title">Navigation</div>
+          <ul class="nav-list">
+            <li class="nav-item">Live Monitor</li>
+            <li class="nav-item">Hardware Context</li>
+            <li class="nav-item active">Candidate Verification</li>
+            <li class="nav-item">ECO Staging (Pending Approval)</li>
+            <li class="nav-item">Audit Trail (JSONL)</li>
+          </ul>
+        </div>
+
+        <div class="pcn-mini">
+          <div class="pcn-mini-title">PCN / EOL Trigger</div>
+          <div class="pcn-row"><span>Affected MPN:</span><strong class="mono">TPS77033DBVR</strong></div>
+          <div class="pcn-row"><span>Suffix:</span><span class="mono">DBVR</span></div>
+          <div class="pcn-row"><span>Status:</span><strong>EOL</strong></div>
+          <div class="pcn-row"><span>Source:</span><span>Mailpit / PCN-001</span></div>
+          <div class="placeholder-line" style="width: 85%;"></div>
+          <div class="placeholder-line" style="width: 65%;"></div>
+        </div>
+      </aside>
+
+      <!-- 3. Main Workspace -->
+      <main class="workspace">
+        <!-- Top Strip: Pipeline Progress Stepper -->
+        <section class="stepper" aria-label="Pipeline Progress Stepper">
+          <div class="step-node done">1. PCN Trigger</div>
+          <span class="step-arrow">→</span>
+          <div class="step-node done">2. KiCad Context</div>
+          <span class="step-arrow">→</span>
+          <div class="step-node done">3. Docling Evidence</div>
+          <span class="step-arrow">→</span>
+          <div class="step-node active">4. Z3 Verify</div>
+          <span class="step-arrow">→</span>
+          <div class="step-node">5. Policy Gate</div>
+          <span class="step-arrow">→</span>
+          <div class="step-node">6. ECO Stage</div>
+        </section>
+
+        <!-- Middle Split Pane (60% / 40%) -->
+        <section class="middle-pane">
+          <!-- Left Column: Candidate Verification Table -->
+          <div class="panel">
+            <div class="panel-header">
+              <span>Candidate Verification (8 LDO Checks)</span>
+              <span class="mono">Phase 1 D(x): SAT</span>
+            </div>
+            <div class="tab-row">
+              <button class="tab-btn active" onclick="selectCand('A', this)">Candidate A [REJECT]</button>
+              <button class="tab-btn" onclick="selectCand('B', this)">Candidate B [BOUNDED_PASS]</button>
+              <button class="tab-btn" onclick="selectCand('H', this)">Hostile PDF [INCOMPLETE]</button>
+            </div>
+            <div class="panel-body" id="cand-panel-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Rule ID</th>
+                    <th>Z3 Result</th>
+                    <th>Verdict Badge</th>
+                    <th>Evidence Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">VIN Op/Abs-Max</td>
+                    <td class="mono"><strong>SAT</strong></td>
+                    <td><span class="pill-wire solid">REJECT</span></td>
+                    <td class="mono">GUARANTEED_BOUND</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">VOUT Accuracy</td>
+                    <td class="mono">UNSAT</td>
+                    <td><span class="pill-wire">BOUNDED_PASS</span></td>
+                    <td class="mono">GUARANTEED_BOUND</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">IOUT/Min-Load</td>
+                    <td class="mono">UNSAT</td>
+                    <td><span class="pill-wire">BOUNDED_PASS</span></td>
+                    <td class="mono">GUARANTEED_BOUND</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">Dropout Headroom</td>
+                    <td class="mono">UNSAT</td>
+                    <td><span class="pill-wire">BOUNDED_PASS</span></td>
+                    <td class="mono">GUARANTEED_BOUND</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">Iq/Shutdown</td>
+                    <td class="mono">UNSAT</td>
+                    <td><span class="pill-wire">BOUNDED_PASS</span></td>
+                    <td class="mono">GUARANTEED_BOUND</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">COUT/ESR</td>
+                    <td class="mono">UNSAT</td>
+                    <td><span class="pill-wire">BOUNDED_PASS</span></td>
+                    <td class="mono">GUARANTEED_BOUND</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">Thermal Screen</td>
+                    <td class="mono">UNSAT</td>
+                    <td><span class="pill-wire">BOUNDED_PASS</span></td>
+                    <td class="mono">GUARANTEED_BOUND</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">Pin/Package Parity</td>
+                    <td class="mono">SKIPPED</td>
+                    <td><span class="pill-wire">BOUNDED_PASS</span></td>
+                    <td class="mono">GUARANTEED_BOUND</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="cx-callout" id="cx-callout">
+                <div class="cx-title">[Expanded] Z3 Phase 2 Counterexample — VIN Op/Abs-Max</div>
+                <div class="mono">D(x) ∧ ¬S_1(x) SAT → vin_v = 12.0V vs limit_v = 6.0V (Page 4 · SHA-256 e3b0c442…)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Datasheet Evidence & Provenance Inspector -->
+          <div class="panel">
+            <div class="panel-header">
+              <span>Datasheet Evidence &amp; Provenance Inspector</span>
+              <span class="mono">Docling BBox</span>
+            </div>
+            <div class="panel-body">
+              <div class="provenance-split">
+                <!-- Wireframe PDF Preview -->
+                <div class="pdf-wire">
+                  <div>
+                    <div class="pdf-page-label">PDF Preview — Page 4</div>
+                    <div class="pdf-line" style="width: 90%;"></div>
+                    <div class="pdf-line" style="width: 75%;"></div>
+                    <div class="pdf-table-wire">
+                      <div class="pdf-line" style="width: 95%;"></div>
+                      <div class="bbox-highlight mono">
+                        [BBOX 72, 310, 512, 326]<br />
+                        VIN_MAX = 6.0 V
+                      </div>
+                      <div class="pdf-line" style="width: 88%;"></div>
+                    </div>
+                    <div class="pdf-line" style="width: 80%;"></div>
+                    <div class="pdf-line" style="width: 60%;"></div>
+                  </div>
+                  <div class="mono" style="font-size: 9.5px; color: #555555;">[WIREFRAME PDF RASTER]</div>
+                </div>
+
+                <!-- Metadata & Verbatim Quote -->
+                <div class="meta-grid">
+                  <div class="meta-box">
+                    <div class="meta-label">Source SHA-256</div>
+                    <div class="mono">e3b0c44298fc1c149afbf4c8…</div>
+                  </div>
+                  <div class="meta-box">
+                    <div class="meta-label">Datasheet Rev &amp; Page #</div>
+                    <div class="mono">Rev D (2025-09) · Page 4</div>
+                  </div>
+                  <div class="meta-box">
+                    <div class="meta-label">Evidence Status Tag</div>
+                    <div>
+                      <span class="pill-wire solid">GUARANTEED_BOUND</span>
+                      <span class="pill-wire muted">TYPICAL_ONLY</span>
+                      <span class="pill-wire muted">NOT_SPECIFIED</span>
+                      <span class="pill-wire muted">CONFLICT</span>
+                    </div>
+                  </div>
+                  <div class="quote-box">
+                    <div class="meta-label" style="margin-bottom: 2px;">Verbatim Quote</div>
+                    <div class="mono">"VIN Input voltage range: 1.5 V to 6.0 V (Recommended Operating Conditions)"</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Drawer / Tabs: ECO Staging & Live Audit Log -->
+        <section class="bottom-drawer">
+          <div class="tab-row">
+            <button class="tab-btn active" onclick="selectDrawer('eco', this)">Tab 1: ECO Staging (Pending Approval)</button>
+            <button class="tab-btn" onclick="selectDrawer('audit', this)">Tab 2: Audit Trail (JSONL)</button>
+          </div>
+
+          <!-- Tab 1: ECO Staging -->
+          <div class="drawer-content" id="drawer-eco">
+            <div class="eco-top-bar">
+              <div class="eco-badges">
+                <span class="meta-chip mono">Worktree: .pinproof_worktrees/run-20261128-01</span>
+                <span class="pill-wire solid">Netlist Equality: 100% MATCH</span>
+                <span class="pill-wire">Baseline vs Post ERC: +0 Errors</span>
+                <span class="pill-wire">Baseline vs Post DRC: +0 Errors</span>
+              </div>
+              <button class="btn-wire disabled" type="button" title="Gated by Policy Gate & Human Approval">Approve &amp; Export ECO Bundle [GATED]</button>
+            </div>
+            <div class="diff-grid">
+              <div class="diff-box mono">--- BEFORE (original sensor_node.kicad_sch)
+(symbol (lib_id "Regulator_Linear:TLV70033_SOT23-5")
+  (property "Reference" "U3")
+  (property "Value" "TLV70033DDCR")
+  (property "MPN" "TLV70033DDCR"))</div>
+              <div class="diff-box mono">+++ AFTER (isolated worktree metadata patch)
+(symbol (lib_id "Regulator_Linear:TLV70033_SOT23-5")
+  (property "Reference" "U3")
+  (property "Value" "TPS7A0533PDBVR")
+  (property "MPN" "TPS7A0533PDBVR"))</div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Audit Trail -->
+          <div class="drawer-content hidden" id="drawer-audit">
+            <div class="eco-top-bar">
+              <span class="mono">SHA-256 Hash-Chained JSONL Log (audit_logs/pinproof_audit.jsonl)</span>
+              <button class="btn-wire" type="button">Verify Audit Chain</button>
+            </div>
+            <table class="mono">
+              <thead>
+                <tr>
+                  <th>Seq</th>
+                  <th>Timestamp (UTC)</th>
+                  <th>Event Type</th>
+                  <th>Prev Hash</th>
+                  <th>Record Hash</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#1</td>
+                  <td>2026-11-28T15:10:01Z</td>
+                  <td>PCN_INGESTED</td>
+                  <td>000000000000…</td>
+                  <td>9f86d081884c…</td>
+                </tr>
+                <tr>
+                  <td>#2</td>
+                  <td>2026-11-28T15:10:04Z</td>
+                  <td>KICAD_CONTEXT_LOADED</td>
+                  <td>9f86d081884c…</td>
+                  <td>4b227777d4dd…</td>
+                </tr>
+                <tr>
+                  <td>#3</td>
+                  <td>2026-11-28T15:10:12Z</td>
+                  <td>Z3_VERIFIED</td>
+                  <td>4b227777d4dd…</td>
+                  <td>e3b0c44298fc…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function selectDrawer(tab, btn) {
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('drawer-eco').classList.toggle('hidden', tab !== 'eco');
+      document.getElementById('drawer-audit').classList.toggle('hidden', tab !== 'audit');
+    }
+
+    function selectCand(cand, btn) {
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const cx = document.getElementById('cx-callout');
+      if (cand === 'A') {
+        cx.innerHTML = '<div class="cx-title">[Expanded] Z3 Phase 2 Counterexample — VIN Op/Abs-Max</div><div class="mono">D(x) ∧ ¬S_1(x) SAT → vin_v = 12.0V vs limit_v = 6.0V (Page 4 · SHA-256 e3b0c442…)</div>';
+      } else if (cand === 'B') {
+        cx.innerHTML = '<div class="cx-title">[Pass] All 8 Checks UNSAT for Violation</div><div class="mono">Candidate B (TPS7A0533PDBVR) → BOUNDED_PASS · TIER_1 eligible for metadata-only ECO</div>';
+      } else {
+        cx.innerHTML = '<div class="cx-title">[Fail-Closed Halt] Hostile / Incomplete Evidence</div><div class="mono">CONFLICT / NOT_SPECIFIED detected → Halted as INCOMPLETE (zero ECO writes)</div>';
+      }
+    }
+  </script>
+</body>
+</html>
