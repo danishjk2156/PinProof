@@ -1,6 +1,6 @@
 # PinProof Code Knowledge Graph Report
 
-Nodes: 16 | Edges: 10
+Nodes: 21 | Edges: 16
 
 ## Modules
 - **src/pinproof/__init__.py**: 0 top-level symbols
@@ -9,7 +9,11 @@ Nodes: 16 | Edges: 10
 - **src/pinproof/contracts/__init__.py**: 0 top-level symbols
 - **src/pinproof/contracts/interfaces.py**: 8 top-level symbols
 - **src/pinproof/contracts/models.py**: 23 top-level symbols
-- **src/pinproof/evidence/__init__.py**: 0 top-level symbols
+- **src/pinproof/evidence/__init__.py**: 10 exported symbols
+- **src/pinproof/evidence/docling_worker.py**: 3 top-level symbols (`_apply_posix_limits`, `parse_pdf_with_docling`, `main`)
+- **src/pinproof/evidence/parser.py**: 5 top-level symbols (`ParsedTextBlock`, `PdfParseResult`, `compute_sha256`, `_terminate_process_group`, `DoclingSubprocessParser`)
+- **src/pinproof/evidence/validator.py**: 5 top-level symbols (`EvidenceValidator`, `load_board_constraints`, `load_manifest`, `load_gold_parameters`, `ALLOWED_UNITS`)
+- **src/pinproof/evidence/extractor.py**: 2 top-level symbols (`SchemaMapper`, `DoclingEvidenceExtractor`)
 - **src/pinproof/kicad/__init__.py**: 0 top-level symbols
 - **src/pinproof/monitor/__init__.py**: 0 top-level symbols
 - **src/pinproof/orchestrator/__init__.py**: 0 top-level symbols
@@ -28,6 +32,13 @@ Nodes: 16 | Edges: 10
 - `src.pinproof.contracts.__init__` -> `pinproof.contracts.interfaces` (imports)
 - `src.pinproof.contracts.__init__` -> `pinproof.contracts.models` (imports)
 - `src.pinproof.contracts.interfaces` -> `pinproof.contracts.models` (imports)
+- `src.pinproof.evidence.__init__` -> `pinproof.evidence.extractor` (imports)
+- `src.pinproof.evidence.__init__` -> `pinproof.evidence.parser` (imports)
+- `src.pinproof.evidence.__init__` -> `pinproof.evidence.validator` (imports)
+- `src.pinproof.evidence.extractor` -> `pinproof.contracts` (imports)
+- `src.pinproof.evidence.extractor` -> `pinproof.evidence.parser` (imports)
+- `src.pinproof.evidence.extractor` -> `pinproof.evidence.validator` (imports)
+- `src.pinproof.evidence.validator` -> `pinproof.contracts` (imports)
 - `src.pinproof.orchestrator.graph` -> `pinproof.contracts` (imports)
 - `src.pinproof.verifier.z3_kernel` -> `pinproof.contracts` (imports)
 - `src.pinproof.verifier.z3_kernel` -> `pinproof.verifier.units` (imports)
