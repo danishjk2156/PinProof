@@ -1,0 +1,67 @@
+version: "3.9"
+
+services:
+  # -------------------------------------------------------------------------
+  # Backend – FastAPI Zone 3 Orchestrator
+  # -------------------------------------------------------------------------
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: pinproof-backend
+    env_file: .env
+    environment:
+      - REPLAY_MODE=${REPLAY_MODE:-true}
+      - MOCK_MODE=${MOCK_MODE:-true}
+      - DB_PATH=/data/pinproof.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - pinproof-data:/data
+    depends_on:
+      - mailpit
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # -------------------------------------------------------------------------
+  # KiCad Sandbox – headless KiCad for ERC/netlist (mock in REPLAY_MODE)
+  # -------------------------------------------------------------------------
+  kicad-sandbox:
+    image: alpine:3.19
+    container_name: pinproof-kicad
+    command: sh -c "echo 'KiCad sandbox (mock mode)' && sleep infinity"
+    profiles:
+      - full
+    restart: unless-stopped
+
+  # -------------------------------------------------------------------------
+  # Mailpit – local SMTP + web UI for PCN email capture
+  # -------------------------------------------------------------------------
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: pinproof-mailpit
+    ports:
+      - "8025:8025"   # Web UI
+      - "1025:1025"   # SMTP
+    restart: unless-stopped
+
+  # -------------------------------------------------------------------------
+  # Frontend – React + Vite (Tailwind CSS)
+  # -------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.frontend
+    container_name: pinproof-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pinproof-data:
