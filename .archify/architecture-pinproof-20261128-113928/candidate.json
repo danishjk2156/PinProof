@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "PinProof — Verification, Orchestration & Safety Architecture",
+    "output": ".archify/architecture-pinproof-20261128-113928/pinproof-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/danishjk2156/PinProof.git",
+      "revision": "0ad5edba338493d4aeef1371259c114d0351ef99"
+    }
+  },
+  "components": [
+    {
+      "id": "cli",
+      "type": "external",
+      "label": "PinProof CLI",
+      "sublabel": "run / kill / audit verify",
+      "pos": [40, 220],
+      "size": [140, 64],
+      "sources": [{ "path": "src/pinproof/cli.py" }]
+    },
+    {
+      "id": "app",
+      "type": "backend",
+      "label": "Composition Root",
+      "sublabel": "build_pinproof_app",
+      "pos": [250, 220],
+      "size": [150, 64],
+      "sources": [{ "path": "src/pinproof/app.py" }]
+    },
+    {
+      "id": "orchestrator",
+      "type": "backend",
+      "label": "LangGraph Orchestrator",
+      "sublabel": "PinProofState StateGraph",
+      "pos": [480, 220],
+      "size": [170, 64],
+      "sources": [{ "path": "src/pinproof/orchestrator/graph.py" }]
+    },
+    {
+      "id": "verifier",
+      "type": "backend",
+      "label": "Z3 LDO Verifier",
+      "sublabel": "2-phase refutation",
+      "pos": [730, 220],
+      "size": [160, 64],
+      "sources": [{ "path": "src/pinproof/verifier/z3_kernel.py" }]
+    },
+    {
+      "id": "units",
+      "type": "backend",
+      "label": "SI Unit Normalizer",
+      "sublabel": "Exact Fraction math",
+      "pos": [730, 80],
+      "size": [160, 60],
+      "sources": [{ "path": "src/pinproof/verifier/units.py" }]
+    },
+    {
+      "id": "contracts",
+      "type": "database",
+      "label": "Frozen Contracts",
+      "sublabel": "Pydantic v2 + Protocols",
+      "pos": [480, 80],
+      "size": [170, 60],
+      "sources": [{ "path": "src/pinproof/contracts/interfaces.py" }]
+    },
+    {
+      "id": "policy",
+      "type": "security",
+      "label": "Policy Gate & Kill Switch",
+      "sublabel": "Out-of-band mediation",
+      "pos": [480, 380],
+      "size": [170, 64],
+      "tag": "Fail-Closed",
+      "sources": [{ "path": "src/pinproof/app.py" }]
+    },
+    {
+      "id": "audit",
+      "type": "database",
+      "label": "SHA-256 Audit Log",
+      "sublabel": "Hash-chained JSONL",
+      "pos": [250, 380],
+      "size": [150, 64],
+      "sources": [{ "path": "src/pinproof/app.py" }]
+    },
+    {
+      "id": "teammate_ports",
+      "type": "external",
+      "label": "Teammate Adapters",
+      "sublabel": "Evidence & KiCad Stager",
+      "pos": [960, 220],
+      "size": [160, 64],
+      "tag": "P2 / P3 Branches",
+      "sources": [{ "path": "src/pinproof/contracts/interfaces.py" }]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Person 1 Core (Implemented on feat/person1-verifier-orch)",
+      "wraps": ["app", "orchestrator", "verifier", "units", "contracts", "policy", "audit"]
+    }
+  ],
+  "connections": [
+    { "id": "cli-to-app", "from": "cli", "to": "app", "label": "invoke", "variant": "emphasis" },
+    { "id": "app-to-orch", "from": "app", "to": "orchestrator", "label": "compile graph", "variant": "emphasis" },
+    { "id": "orch-to-verifier", "from": "orchestrator", "to": "verifier", "label": "verify_z3", "variant": "emphasis" },
+    { "id": "verifier-to-units", "from": "verifier", "to": "units", "label": "normalize_to_si", "fromSide": "top", "toSide": "bottom" },
+    { "id": "orch-to-contracts", "from": "orchestrator", "to": "contracts", "label": "typed state", "variant": "dashed", "fromSide": "top", "toSide": "bottom" },
+    { "id": "orch-to-policy", "from": "orchestrator", "to": "policy", "label": "authorize()", "variant": "security", "fromSide": "bottom", "toSide": "top" },
+    { "id": "orch-to-audit", "from": "orchestrator", "to": "audit", "label": "append JSONL", "variant": "dashed" },
+    { "id": "cli-to-audit", "from": "cli", "to": "audit", "label": "verify_audit_jsonl", "variant": "security" },
+    { "id": "orch-to-adapters", "from": "orchestrator", "to": "teammate_ports", "label": "Protocol ports", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Formal Verification",
+      "items": [
+        "Phase 1 checks operating domain D(x) non-vacuity",
+        "Phase 2 checks D(x) AND NOT S_k(x) across 8 LDO rules",
+        "Exact Fraction unit conversion prevents float drift"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Fail-Closed Safety",
+      "items": [
+        "Missing, TYPICAL_ONLY, GRAPH_ONLY, or CONFLICT halts as INCOMPLETE",
+        "PolicyGate & KillSwitchSupervisor block post-kill writes",
+        "SHA-256 hash-chained JSONL audit log verified by CLI"
+      ]
+    }
+  ]
+}

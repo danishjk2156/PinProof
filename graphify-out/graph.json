@@ -1,0 +1,197 @@
+{
+  "nodes": [
+    {
+      "id": "src.pinproof.__init__",
+      "file": "src/pinproof/__init__.py",
+      "symbols": []
+    },
+    {
+      "id": "src.pinproof.app",
+      "file": "src/pinproof/app.py",
+      "symbols": [
+        "compute_project_sha256_map",
+        "load_board_constraints",
+        "verify_audit_jsonl",
+        "_DefaultFilePcnTrigger",
+        "_DefaultPolicyGate",
+        "_DefaultKillSwitch",
+        "_DefaultJsonlAuditLogger",
+        "_DefaultMonitorBus",
+        "build_pinproof_app"
+      ]
+    },
+    {
+      "id": "src.pinproof.cli",
+      "file": "src/pinproof/cli.py",
+      "symbols": [
+        "build_parser",
+        "main"
+      ]
+    },
+    {
+      "id": "src.pinproof.contracts.__init__",
+      "file": "src/pinproof/contracts/__init__.py",
+      "symbols": []
+    },
+    {
+      "id": "src.pinproof.contracts.interfaces",
+      "file": "src/pinproof/contracts/interfaces.py",
+      "symbols": [
+        "PcnTrigger",
+        "EvidenceExtractor",
+        "VerificationKernel",
+        "KiCadStager",
+        "PolicyGate",
+        "KillSwitchSupervisor",
+        "AuditLogger",
+        "MonitorBus"
+      ]
+    },
+    {
+      "id": "src.pinproof.contracts.models",
+      "file": "src/pinproof/contracts/models.py",
+      "symbols": [
+        "EvidenceStatus",
+        "Verdict",
+        "Tier",
+        "RatingType",
+        "Z3Status",
+        "PcnEvent",
+        "VoltageEnvelope",
+        "VoutEnvelope",
+        "IoutEnvelope",
+        "TempEnvelope",
+        "EsrRange",
+        "CoutSpec",
+        "ThermalAssumptions",
+        "BoardConstraints",
+        "EvidenceItem",
+        "CandidateSpec",
+        "RuleCheckResult",
+        "VerificationResult",
+        "AdjacentComponent",
+        "KiCadContext",
+        "EcoBundle",
+        "PolicyDecision",
+        "AuditRecord"
+      ]
+    },
+    {
+      "id": "src.pinproof.evidence.__init__",
+      "file": "src/pinproof/evidence/__init__.py",
+      "symbols": []
+    },
+    {
+      "id": "src.pinproof.kicad.__init__",
+      "file": "src/pinproof/kicad/__init__.py",
+      "symbols": []
+    },
+    {
+      "id": "src.pinproof.monitor.__init__",
+      "file": "src/pinproof/monitor/__init__.py",
+      "symbols": []
+    },
+    {
+      "id": "src.pinproof.orchestrator.__init__",
+      "file": "src/pinproof/orchestrator/__init__.py",
+      "symbols": []
+    },
+    {
+      "id": "src.pinproof.orchestrator.graph",
+      "file": "src/pinproof/orchestrator/graph.py",
+      "symbols": [
+        "PinProofState",
+        "OrchestratorDeps",
+        "build_orchestrator_graph"
+      ]
+    },
+    {
+      "id": "src.pinproof.safety.__init__",
+      "file": "src/pinproof/safety/__init__.py",
+      "symbols": []
+    },
+    {
+      "id": "src.pinproof.trigger.__init__",
+      "file": "src/pinproof/trigger/__init__.py",
+      "symbols": []
+    },
+    {
+      "id": "src.pinproof.verifier.__init__",
+      "file": "src/pinproof/verifier/__init__.py",
+      "symbols": []
+    },
+    {
+      "id": "src.pinproof.verifier.units",
+      "file": "src/pinproof/verifier/units.py",
+      "symbols": [
+        "UnitNormalizationError",
+        "MissingOrInvalidValueError",
+        "UnknownUnitError",
+        "parse_exact_decimal",
+        "normalize_to_si"
+      ]
+    },
+    {
+      "id": "src.pinproof.verifier.z3_kernel",
+      "file": "src/pinproof/verifier/z3_kernel.py",
+      "symbols": [
+        "_to_z3_real",
+        "_canonical_pin",
+        "_model_to_dict",
+        "Z3LdoVerifier"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "src.pinproof.app",
+      "to": "pinproof.contracts",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.app",
+      "to": "pinproof.orchestrator.graph",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.app",
+      "to": "pinproof.verifier.z3_kernel",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.cli",
+      "to": "pinproof.app",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.contracts.__init__",
+      "to": "pinproof.contracts.interfaces",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.contracts.__init__",
+      "to": "pinproof.contracts.models",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.contracts.interfaces",
+      "to": "pinproof.contracts.models",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.orchestrator.graph",
+      "to": "pinproof.contracts",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.verifier.z3_kernel",
+      "to": "pinproof.contracts",
+      "kind": "imports"
+    },
+    {
+      "from": "src.pinproof.verifier.z3_kernel",
+      "to": "pinproof.verifier.units",
+      "kind": "imports"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "da8b5759-9aeb-429e-87f9-eae4e871de98",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\hackathon\\agentware\\.archify\\architecture-pinproof-20261128-113928\\candidate.json",
+  "output": "D:\\hackathon\\agentware\\.archify\\architecture-pinproof-20261128-113928\\pinproof-architecture.html",
+  "specification": {
+    "sha256": "71b17039777c5734eb3abb4ec6d31ac7075480c4ed6311072361a259049698d0",
+    "bytes": 4802
+  },
+  "artifact": {
+    "sha256": "a53a5acc65178ab133a90e977df1607427ba723f7b9056ae6943b98880504e1f",
+    "bytes": 828860
+  }
+}
