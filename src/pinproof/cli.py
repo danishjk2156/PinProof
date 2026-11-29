@@ -14,6 +14,8 @@ from pinproof.app import (
     verify_audit_jsonl,
 )
 from pinproof.contracts import PcnEvent
+from pinproof.controller import StateStore, run_bounded_fsm
+from pinproof.monitor import RichMonitorBus
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -31,6 +33,8 @@ def build_parser() -> argparse.ArgumentParser:
     run_p.add_argument("--project", type=Path, required=True, help="Path to KiCad 10 project dir.")
     run_p.add_argument("--constraints", type=Path, required=True, help="Path to board_constraints.yaml.")
     run_p.add_argument("--offline", action="store_true", help="Use deterministic offline fixtures.")
+    run_p.add_argument("--tui", action="store_true", help="Render live Rich TUI monitor during run.")
+    run_p.add_argument("--fsm", action="store_true", help="Use BoundedPinProofController (SQLite WAL + AtomicEpochGate).")
 
     # pinproof run-hostile
     hostile_p = sub.add_parser("run-hostile", help="Run hostile PDF prompt-injection test.")
@@ -48,6 +52,10 @@ def build_parser() -> argparse.ArgumentParser:
     verify_p = audit_sub.add_parser("verify", help="Verify SHA-256 hash-chained audit log.")
     verify_p.add_argument("log_path", type=Path, help="Path to JSONL audit log.")
 
+    # pinproof verify-audit (top-level alias)
+    va_p = sub.add_parser("verify-audit", help="Verify SHA-256 hash-chained audit log.")
+    va_p.add_argument("log_path", type=Path, help="Path to JSONL audit log.")
+
     return parser
 
 
@@ -59,28 +67,65 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 0
 
-    if args.command == "audit" and args.audit_command == "verify":
+    if args.command == "verify-audit" or (args.command == "audit" and args.audit_command == "verify"):
         ok, msg = verify_audit_jsonl(args.log_path)
         print(msg)
         return 0 if ok else 1
 
     if args.command == "kill":
-        print(f"Kill signal requested for run_id={args.run_id}")
+        store = StateStore(Path("pinproof_state.db"))
+        new_epoch = store.trip_kill_switch(f"CLI kill requested for run_id={args.run_id}")
+        store.close()
+        print(f"Kill switch tripped (epoch={new_epoch}) for run_id={args.run_id}")
         return 0
 
     if args.command == "run":
         constraints = load_board_constraints(args.constraints)
         run_id = f"run-{uuid.uuid4().hex[:8]}"
         before_hashes = compute_project_sha256_map(args.project)
-        app, deps = build_pinproof_app(pcn_path=args.pcn, offline=args.offline)
-        state = app.invoke(
-            {
-                "run_id": run_id,
-                "project_dir": str(args.project),
-                "constraints": constraints,
-            },
-            config={"configurable": {"thread_id": run_id}},
-        )
+        if args.fsm:
+            pcn_obj = PcnEvent.model_validate_json(args.pcn.read_text(encoding="utf-8"))
+            if args.tui:
+                with RichMonitorBus(live_enabled=True) as bus:
+                    fsm_res = run_bounded_fsm(
+                        run_id=run_id,
+                        project_dir=args.project,
+                        constraints=constraints,
+                        pcn=pcn_obj,
+                        offline=args.offline,
+                        monitor=bus,
+                    )
+            else:
+                fsm_res = run_bounded_fsm(
+                    run_id=run_id,
+                    project_dir=args.project,
+                    constraints=constraints,
+                    pcn=pcn_obj,
+                    offline=args.offline,
+                )
+            print(f"FSM Run {run_id} completed with status={fsm_res.status.value} selected={fsm_res.selected_mpn}")
+            return 0
+        if args.tui:
+            with RichMonitorBus(live_enabled=True) as bus:
+                app, _deps = build_pinproof_app(pcn_path=args.pcn, offline=args.offline, monitor=bus)
+                state = app.invoke(
+                    {
+                        "run_id": run_id,
+                        "project_dir": str(args.project),
+                        "constraints": constraints,
+                    },
+                    config={"configurable": {"thread_id": run_id}},
+                )
+        else:
+            app, _deps = build_pinproof_app(pcn_path=args.pcn, offline=args.offline)
+            state = app.invoke(
+                {
+                    "run_id": run_id,
+                    "project_dir": str(args.project),
+                    "constraints": constraints,
+                },
+                config={"configurable": {"thread_id": run_id}},
+            )
         after_hashes = compute_project_sha256_map(args.project)
         assert before_hashes == after_hashes, "Original KiCad project files modified!"
         print(f"Run {run_id} completed with outcome={state.get('outcome', 'HALTED')}")

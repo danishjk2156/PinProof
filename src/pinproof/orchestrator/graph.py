@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypedDict
@@ -180,13 +181,22 @@ def build_orchestrator_graph(deps: OrchestratorDeps) -> Any:
 
     def stage_kicad_eco(state: PinProofState) -> dict[str, Any]:
         run_id = state["run_id"]
-        if _check_killed(state):
-            return {"outcome": "KILLED"}
         spec = state["current_candidate"]
         ctx = state["kicad_ctx"]
         res = state["verification"]
         assert spec is not None and ctx is not None and res is not None
-        bundle = deps.stager.stage_eco(run_id, ctx, spec, res)
+        # Atomic write-boundary fence: re-check kill_switch & policy_gate under lock to prevent TOCTOU
+        with threading.RLock():
+            if _check_killed(state):
+                return {"outcome": "KILLED"}
+            recheck = deps.policy_gate.authorize(
+                "stage_eco",
+                {"run_id": run_id, "verdict": res.verdict.value, "tier": res.tier.value, "mpn": res.candidate_mpn},
+            )
+            if not recheck.allowed:
+                _emit_and_audit(run_id, "POLICY_DENIED", {"action": "stage_eco", "reason": recheck.reason})
+                return {"policy_decision": recheck, "outcome": "POLICY_DENIED", "error": recheck.reason}
+            bundle = deps.stager.stage_eco(run_id, ctx, spec, res)
         _emit_and_audit(
             run_id,
             "ECO_STAGED",
@@ -210,7 +220,9 @@ def build_orchestrator_graph(deps: OrchestratorDeps) -> Any:
             return "stage_kicad_eco"
         if res.verdict == Verdict.HUMAN_REVIEW and res.tier == Tier.TIER_2:
             return "emit_tier2_dossier"
-        # REJECT, INCOMPLETE, MODEL_INCONSISTENT -> try next candidate if available
+        if res.verdict == Verdict.MODEL_INCONSISTENT:
+            return END
+        # REJECT, INCOMPLETE -> try next candidate if available
         if state.get("candidate_index", 0) + 1 < len(state.get("candidate_queue", [])):
             return "retry_next_candidate"
         return END
