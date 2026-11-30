@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "PinProof — Verification, Orchestration & Safety Architecture",
+    "output": ".archify/architecture-pinproof-20261129-071900/pinproof-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/danishjk2156/PinProof.git",
+      "revision": "492fb0b5374282cb74c208b22dc6496b7952b225"
+    }
+  },
+  "components": [
+    {
+      "id": "engineer",
+      "type": "external",
+      "label": "Hardware Engineer",
+      "sublabel": "Browser / CLI + TUI",
+      "pos": [40, 230],
+      "size": [140, 64],
+      "sources": [{ "path": "src/pinproof/cli.py" }]
+    },
+    {
+      "id": "ui_console",
+      "type": "frontend",
+      "label": "React 19 Console",
+      "sublabel": "Upload + KiCad Visualizer",
+      "pos": [250, 230],
+      "size": [165, 64],
+      "sources": [
+        { "path": "frontend/src/App.tsx" },
+        { "path": "frontend/src/components/KiCadVisualizer.tsx" }
+      ]
+    },
+    {
+      "id": "fastapi",
+      "type": "backend",
+      "label": "FastAPI Orchestrator",
+      "sublabel": "SSE + /api/runs/upload",
+      "pos": [490, 230],
+      "size": [165, 64],
+      "sources": [{ "path": "zone3/orchestrator.py" }]
+    },
+    {
+      "id": "fsm_ctrl",
+      "type": "backend",
+      "label": "Controller & Graph",
+      "sublabel": "FSM + LangGraph State",
+      "pos": [735, 230],
+      "size": [165, 64],
+      "sources": [
+        { "path": "src/pinproof/controller/runner.py" },
+        { "path": "src/pinproof/orchestrator/graph.py" }
+      ]
+    },
+    {
+      "id": "epoch_gate",
+      "type": "security",
+      "label": "AtomicEpochGate",
+      "sublabel": "RLock Write Fence",
+      "pos": [250, 60],
+      "size": [165, 64],
+      "tag": "No TOCTOU",
+      "sources": [{ "path": "src/pinproof/controller/fsm.py" }]
+    },
+    {
+      "id": "kill_switch",
+      "type": "security",
+      "label": "Kill Switch",
+      "sublabel": "Epoch + SIGKILL + Purge",
+      "pos": [490, 60],
+      "size": [165, 64],
+      "sources": [{ "path": "zone3/kill_switch.py" }]
+    },
+    {
+      "id": "state_store",
+      "type": "database",
+      "label": "SQLite WAL + Audit",
+      "sublabel": "SHA-256 Hash Chain",
+      "pos": [735, 60],
+      "size": [165, 64],
+      "sources": [
+        { "path": "src/pinproof/controller/fsm.py" },
+        { "path": "zone3/audit_log.py" }
+      ]
+    },
+    {
+      "id": "docling",
+      "type": "backend",
+      "label": "Docling Extractor",
+      "sublabel": "Isolated Subprocess",
+      "pos": [250, 410],
+      "size": [165, 64],
+      "tag": "Zero Write Tools",
+      "sources": [{ "path": "src/pinproof/evidence/extractor.py" }]
+    },
+    {
+      "id": "z3_kernel",
+      "type": "backend",
+      "label": "Two-Phase Z3",
+      "sublabel": "D(x) + 8 LDO Rules",
+      "pos": [490, 410],
+      "size": [165, 64],
+      "sources": [{ "path": "src/pinproof/verifier/z3_kernel.py" }]
+    },
+    {
+      "id": "kicad_eco",
+      "type": "backend",
+      "label": "KiCad 10 Stager",
+      "sublabel": "kicad-cli + S-Expr Patch",
+      "pos": [735, 410],
+      "size": [165, 64],
+      "sources": [{ "path": "src/pinproof/kicad/eco_stager.py" }]
+    },
+    {
+      "id": "worktree",
+      "type": "database",
+      "label": "Git Worktree ECO",
+      "sublabel": "Pending Approval Bundle",
+      "pos": [975, 410],
+      "size": [165, 64],
+      "sources": [{ "path": "src/pinproof/kicad/cli.py" }]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Out-of-Band Safety Plane (Zero LLM Write Authority)",
+      "wraps": ["epoch_gate", "kill_switch", "state_store"]
+    }
+  ],
+  "connections": [
+    { "id": "eng-to-ui", "from": "engineer", "to": "ui_console", "label": "Inspect / Upload", "variant": "emphasis" },
+    { "id": "ui-to-api", "from": "ui_console", "to": "fastapi", "label": "POST /api/runs" },
+    { "id": "api-to-fsm", "from": "fastapi", "to": "fsm_ctrl", "label": "Run + SSE", "variant": "emphasis" },
+    { "id": "fsm-to-docling", "from": "fsm_ctrl", "to": "docling", "label": "Parse PDF" },
+    { "id": "docling-to-z3", "from": "docling", "to": "z3_kernel", "label": "CandidateSpec" },
+    { "id": "z3-to-kicad", "from": "z3_kernel", "to": "kicad_eco", "label": "BOUNDED_PASS" },
+    { "id": "kicad-to-wt", "from": "kicad_eco", "to": "worktree", "label": "Metadata Patch", "variant": "emphasis" },
+    { "id": "gate-to-fsm", "from": "epoch_gate", "to": "fsm_ctrl", "label": "Write Fence", "variant": "security" },
+    { "id": "kill-to-api", "from": "kill_switch", "to": "fastapi", "label": "SIGKILL / Halt", "variant": "security" },
+    { "id": "fsm-to-store", "from": "fsm_ctrl", "to": "state_store", "label": "WAL + Audit", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Formal Verification",
+      "items": [
+        "Phase 1 checks operating envelope D(x) satisfiability",
+        "Phase 2 proves 8 LDO rules UNSAT or extracts SAT counterexamples"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Out-of-Band Safety",
+      "items": [
+        "AtomicEpochGate re-validates epoch_id under RLock before writes",
+        "Kill Switch increments epoch, SIGKILLs workers, and locks SHA-256"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "KiCad 10 Isolation",
+      "items": [
+        "Original KiCad project files remain SHA-256 locked and read-only",
+        "Tier 1 ECOs stage in an isolated Git worktree for human approval"
+      ]
+    }
+  ]
+}

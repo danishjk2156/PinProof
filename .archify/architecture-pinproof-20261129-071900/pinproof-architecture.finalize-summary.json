@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\hackathon\\agentware\\.archify\\architecture-pinproof-20261129-071900\\candidate.json",
+    "sha256": "40e8a2112351506af93581b026a23d16d718a43f6ed127b679edf11bf3f37aab",
+    "bytes": 5539
+  },
+  "artifact": {
+    "path": "D:\\hackathon\\agentware\\.archify\\architecture-pinproof-20261129-071900\\pinproof-architecture.html",
+    "sha256": "dbf78797d324668f0ae5512fd89fa6c5a1c4ccec84732fe3c0db0c3239eaf663",
+    "bytes": 833549
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\hackathon\\agentware\\.archify\\architecture-pinproof-20261129-071900\\pinproof-architecture.finalize.json",
+    "summaryReceipt": "D:\\hackathon\\agentware\\.archify\\architecture-pinproof-20261129-071900\\pinproof-architecture.finalize-summary.json",
+    "browserCheckReceipt": "D:\\hackathon\\agentware\\.archify\\architecture-pinproof-20261129-071900\\pinproof-architecture.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.2",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.2",
+    "severity": "normal",
+    "summary": "Includes archify-pr in default installs, adds offline in-page update notices with Agent prompts, speeds slow update checks, and polishes PR diagrams.",
+    "checkedAt": "2026-11-28T06:11:54.990Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.2. A previous check at 2026-11-28T06:11:54.990Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.2. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:932d915f83fdbf44796cc6b20b085455a763491306e1b8dee92047e11dddc0ea"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 9168,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 1,
+      "routesOverSuggestedBends": 2
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "gate-to-fsm",
+            "from": "epoch_gate",
+            "to": "fsm_ctrl",
+            "label": "Write Fence",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "right": {
+            "id": "kill-to-api",
+            "from": "kill_switch",
+            "to": "fastapi",
+            "label": "SIGKILL / Halt",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "point": [
+            572.5,
+            206
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "eng-to-ui",
+            "from": "engineer",
+            "to": "ui_console",
+            "label": "Inspect / Upload",
+            "collectionIndex": 0,
+            "artifactIndex": 1
+          },
+          "bends": 3,
+          "stretch": 1.279
+        },
+        {
+          "relationship": {
+            "id": "fsm-to-docling",
+            "from": "fsm_ctrl",
+            "to": "docling",
+            "label": "Parse PDF",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "bends": 3,
+          "stretch": 1
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "epoch_gate → fsm_ctrl crosses kill_switch → fastapi: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "engineer → ui_console needs 3 bends: move node engineer or ui_console so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "fsm_ctrl → docling needs 3 bends: move node fsm_ctrl or docling so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

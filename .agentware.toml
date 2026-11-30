@@ -1,0 +1,6 @@
+[agentware]
+track = "Open Track"
+name = "PinProof"
+pitch = "An autonomous, formally verified hardware lifecycle agent that ingests part obsolescence notices, proves replacement LDO safety across 8 Z3 rules, and stages isolated KiCad 10 ECOs with zero write authority for LLMs."
+license = "MIT"
+offline_demo_supported = true

@@ -1,0 +1,140 @@
+{
+  "schema": "pinproof.tier1_eco_bundle.v1",
+  "generated_at_utc": "2026-11-30T12:28:49.605386+00:00",
+  "run_id": "run-d5f30723",
+  "status": "PENDING_APPROVAL",
+  "tier": "TIER_1",
+  "branch": "pinproof/eco-run-d5f30723",
+  "worktree_path": "D:\\hackathon\\agentware\\.pinproof_worktrees\\eco-run-d5f30723",
+  "auto_merged": false,
+  "pushed_to_remote": false,
+  "target_ref": "U1",
+  "original_mpn": "TLV70033DDCR",
+  "candidate_mpn": "TPS7A0533PDBVR",
+  "candidate_raw_mpn": "TPS7A0533PDBVR",
+  "changed_metadata_fields": {
+    "Value": {
+      "before": "TLV70033DDCR",
+      "after": "TPS7A0533PDBVR"
+    },
+    "MPN": {
+      "before": "TLV70033DDCR",
+      "after": "TPS7A0533PDBVR"
+    },
+    "Description": {
+      "before": "200mA Low-Dropout Regulator, 3.3V Fixed Output, SOT-23-5",
+      "after": "PinProof Tier 1 qualified LDO drop-in (TPS7A0533PDBVR, SBVS254D (February 2018 \u2013 Revised August 2019))"
+    }
+  },
+  "validation": {
+    "canonical_netlist_equal": true,
+    "netlist_summary": "Canonical netlists are 100% electrically and physically identical.",
+    "new_erc_errors": 0,
+    "new_drc_errors": 0,
+    "original_sha256_verified": true
+  },
+  "artifacts": {
+    "git_diff_path": "D:\\hackathon\\agentware\\eco_bundles\\run-d5f30723\\git_diff.patch",
+    "bom_diff_path": "D:\\hackathon\\agentware\\eco_bundles\\run-d5f30723\\bom_diff.patch"
+  },
+  "original_sha256_map": {
+    "sensor_node.kicad_pcb": "39579226a2c94b997d56e930a244f25720c6beac3a43716758545826f2d1f131",
+    "sensor_node.kicad_pro": "05ae4ea4a235e1c3017b9463143476be49dac070a44523f7f9f65180de0ee3c6",
+    "sensor_node.kicad_sch": "b6fbca6c822eccfcb3992e881cfe53f3bc56c7b30c18f05fc0f2999769b0573a"
+  },
+  "verification": {
+    "candidate_mpn": "TPS7A0533PDBVR",
+    "verdict": "BOUNDED_PASS",
+    "tier": "TIER_1",
+    "phase1_domain_sat": true,
+    "rules": [
+      {
+        "rule_id": "VIN_OPERATING_AND_ABS_MAX",
+        "status": "BOUNDED_PASS",
+        "z3_result": "UNSAT",
+        "counterexample": null,
+        "evidence_ref": {
+          "page": 1,
+          "source_sha256": "5fcd7435577550fafbf8f5c2c3fd45e789303a853fec160f46fc6bb202a658fc"
+        },
+        "message": "No violation found for VIN_OPERATING_AND_ABS_MAX inside declared envelope."
+      },
+      {
+        "rule_id": "VOUT_ACCURACY",
+        "status": "BOUNDED_PASS",
+        "z3_result": "UNSAT",
+        "counterexample": null,
+        "evidence_ref": {
+          "page": 1,
+          "source_sha256": "5fcd7435577550fafbf8f5c2c3fd45e789303a853fec160f46fc6bb202a658fc"
+        },
+        "message": "No violation found for VOUT_ACCURACY inside declared envelope."
+      },
+      {
+        "rule_id": "IOUT_LOAD_RANGE",
+        "status": "BOUNDED_PASS",
+        "z3_result": "UNSAT",
+        "counterexample": null,
+        "evidence_ref": {
+          "page": 1,
+          "source_sha256": "5fcd7435577550fafbf8f5c2c3fd45e789303a853fec160f46fc6bb202a658fc"
+        },
+        "message": "No violation found for IOUT_LOAD_RANGE inside declared envelope."
+      },
+      {
+        "rule_id": "DROPOUT_HEADROOM",
+        "status": "BOUNDED_PASS",
+        "z3_result": "UNSAT",
+        "counterexample": null,
+        "evidence_ref": {
+          "page": 1,
+          "source_sha256": "5fcd7435577550fafbf8f5c2c3fd45e789303a853fec160f46fc6bb202a658fc"
+        },
+        "message": "No violation found for DROPOUT_HEADROOM inside declared envelope."
+      },
+      {
+        "rule_id": "IQ_SHUTDOWN",
+        "status": "BOUNDED_PASS",
+        "z3_result": "UNSAT",
+        "counterexample": null,
+        "evidence_ref": {
+          "page": 1,
+          "source_sha256": "5fcd7435577550fafbf8f5c2c3fd45e789303a853fec160f46fc6bb202a658fc"
+        },
+        "message": "No violation found for IQ_SHUTDOWN inside declared envelope."
+      },
+      {
+        "rule_id": "COUT_ESR_SCREEN",
+        "status": "BOUNDED_PASS",
+        "z3_result": "UNSAT",
+        "counterexample": null,
+        "evidence_ref": {
+          "page": 6,
+          "source_sha256": "5fcd7435577550fafbf8f5c2c3fd45e789303a853fec160f46fc6bb202a658fc"
+        },
+        "message": "No violation found for COUT_ESR_SCREEN inside declared envelope."
+      },
+      {
+        "rule_id": "THERMAL_SCREEN",
+        "status": "BOUNDED_PASS",
+        "z3_result": "UNSAT",
+        "counterexample": null,
+        "evidence_ref": {
+          "page": 6,
+          "source_sha256": "5fcd7435577550fafbf8f5c2c3fd45e789303a853fec160f46fc6bb202a658fc"
+        },
+        "message": "No violation found for THERMAL_SCREEN inside declared envelope."
+      },
+      {
+        "rule_id": "PHYSICAL_DROPIN_PARITY",
+        "status": "BOUNDED_PASS",
+        "z3_result": "SKIPPED",
+        "counterexample": null,
+        "evidence_ref": null,
+        "message": "Exact pin-function, package, and footprint parity confirmed."
+      }
+    ],
+    "summary": "Verdict=BOUNDED_PASS, Tier=TIER_1 across 8 checks."
+  },
+  "block_reasons": []
+}

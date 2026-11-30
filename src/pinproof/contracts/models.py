@@ -297,3 +297,21 @@ class AuditRecord(BaseModel):
     payload: dict[str, Any] = Field(default_factory=dict)
     prev_hash: str
     record_hash: str
+
+
+class StepTrace(BaseModel):
+    """Structured step-by-step Feature + Visual + Input/Output trace emitted by the bounded controller."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    step_number: int
+    step_name: str
+    feature_ids: list[str] = Field(default_factory=list)
+    feature_names: list[str] = Field(default_factory=list)
+    module_path: str = ""
+    status: Literal["RUNNING", "PASS", "REJECT", "INCOMPLETE", "HALTED", "KILLED"] = "PASS"
+    input_payload: dict[str, Any] = Field(default_factory=dict)
+    output_payload: dict[str, Any] = Field(default_factory=dict)
+    visual_widgets: list[dict[str, Any]] = Field(default_factory=list)
+    verdict_or_status: str = ""
+    duration_ms: float = 0.0

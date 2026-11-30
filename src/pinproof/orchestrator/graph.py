@@ -66,6 +66,7 @@ class OrchestratorDeps:
 
 def build_orchestrator_graph(deps: OrchestratorDeps) -> Any:
     """Build and compile the deterministic PinProof LangGraph StateGraph."""
+    _write_lock = threading.RLock()
 
     def _emit_and_audit(run_id: str, stage: str, payload: dict[str, Any]) -> None:
         deps.monitor.emit(run_id, stage, payload)
@@ -121,7 +122,8 @@ def build_orchestrator_graph(deps: OrchestratorDeps) -> Any:
             return {"outcome": "EXHAUSTED_CANDIDATES"}
         mpn = queue[idx]
         pdf_map = state.get("candidate_pdfs", {})
-        pdf_path = Path(pdf_map.get(mpn, f"{mpn}.pdf"))
+        from pinproof.app import resolve_datasheet_pdf
+        pdf_path = Path(pdf_map[mpn]) if mpn in pdf_map else resolve_datasheet_pdf(mpn)
         spec = deps.extractor.extract(pdf_path, mpn)
         _emit_and_audit(run_id, "EVIDENCE_EXTRACTED", {"mpn": spec.mpn, "sha256": spec.source_sha256})
         return {"current_candidate": spec}
@@ -186,7 +188,7 @@ def build_orchestrator_graph(deps: OrchestratorDeps) -> Any:
         res = state["verification"]
         assert spec is not None and ctx is not None and res is not None
         # Atomic write-boundary fence: re-check kill_switch & policy_gate under lock to prevent TOCTOU
-        with threading.RLock():
+        with _write_lock:
             if _check_killed(state):
                 return {"outcome": "KILLED"}
             recheck = deps.policy_gate.authorize(

@@ -1,6 +1,6 @@
 # PinProof Code Knowledge Graph Report
 
-Nodes: 24 | Edges: 32
+Nodes: 28 | Edges: 43
 
 ## Modules
 - **src/pinproof/__init__.py**: 0 top-level symbols
@@ -9,6 +9,9 @@ Nodes: 24 | Edges: 32
 - **src/pinproof/contracts/__init__.py**: 0 top-level symbols
 - **src/pinproof/contracts/interfaces.py**: 8 top-level symbols
 - **src/pinproof/contracts/models.py**: 23 top-level symbols
+- **src/pinproof/controller/__init__.py**: 0 top-level symbols
+- **src/pinproof/controller/fsm.py**: 14 top-level symbols
+- **src/pinproof/controller/runner.py**: 1 top-level symbols
 - **src/pinproof/evidence/__init__.py**: 0 top-level symbols
 - **src/pinproof/evidence/docling_worker.py**: 3 top-level symbols
 - **src/pinproof/evidence/extractor.py**: 2 top-level symbols
@@ -20,6 +23,7 @@ Nodes: 24 | Edges: 32
 - **src/pinproof/kicad/eco_stager.py**: 3 top-level symbols
 - **src/pinproof/kicad/sexpr_patcher.py**: 17 top-level symbols
 - **src/pinproof/monitor/__init__.py**: 0 top-level symbols
+- **src/pinproof/monitor/tui.py**: 1 top-level symbols
 - **src/pinproof/orchestrator/__init__.py**: 0 top-level symbols
 - **src/pinproof/orchestrator/graph.py**: 3 top-level symbols
 - **src/pinproof/safety/__init__.py**: 0 top-level symbols
@@ -36,9 +40,19 @@ Nodes: 24 | Edges: 32
 - `src.pinproof.app` -> `pinproof.kicad` (imports)
 - `src.pinproof.cli` -> `pinproof.app` (imports)
 - `src.pinproof.cli` -> `pinproof.contracts` (imports)
+- `src.pinproof.cli` -> `pinproof.controller` (imports)
+- `src.pinproof.cli` -> `pinproof.monitor` (imports)
 - `src.pinproof.contracts.__init__` -> `pinproof.contracts.interfaces` (imports)
 - `src.pinproof.contracts.__init__` -> `pinproof.contracts.models` (imports)
 - `src.pinproof.contracts.interfaces` -> `pinproof.contracts.models` (imports)
+- `src.pinproof.controller.__init__` -> `pinproof.controller.fsm` (imports)
+- `src.pinproof.controller.__init__` -> `pinproof.controller.runner` (imports)
+- `src.pinproof.controller.runner` -> `pinproof.app` (imports)
+- `src.pinproof.controller.runner` -> `pinproof.contracts` (imports)
+- `src.pinproof.controller.runner` -> `pinproof.controller.fsm` (imports)
+- `src.pinproof.controller.runner` -> `pinproof.evidence` (imports)
+- `src.pinproof.controller.runner` -> `pinproof.kicad` (imports)
+- `src.pinproof.controller.runner` -> `pinproof.verifier.z3_kernel` (imports)
 - `src.pinproof.evidence.__init__` -> `pinproof.evidence.extractor` (imports)
 - `src.pinproof.evidence.__init__` -> `pinproof.evidence.parser` (imports)
 - `src.pinproof.evidence.__init__` -> `pinproof.evidence.validator` (imports)
@@ -58,6 +72,7 @@ Nodes: 24 | Edges: 32
 - `src.pinproof.kicad.eco_stager` -> `pinproof.kicad.cli` (imports)
 - `src.pinproof.kicad.eco_stager` -> `pinproof.kicad.context` (imports)
 - `src.pinproof.kicad.eco_stager` -> `pinproof.kicad.sexpr_patcher` (imports)
+- `src.pinproof.monitor.__init__` -> `pinproof.monitor.tui` (imports)
 - `src.pinproof.orchestrator.graph` -> `pinproof.contracts` (imports)
 - `src.pinproof.verifier.z3_kernel` -> `pinproof.contracts` (imports)
 - `src.pinproof.verifier.z3_kernel` -> `pinproof.verifier.units` (imports)

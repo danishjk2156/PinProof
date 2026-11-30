@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 import uuid
+import webbrowser
 from pathlib import Path
 
 from pinproof.app import (
@@ -15,7 +16,7 @@ from pinproof.app import (
 )
 from pinproof.contracts import PcnEvent
 from pinproof.controller import StateStore, run_bounded_fsm
-from pinproof.monitor import RichMonitorBus
+from pinproof.monitor import RichMonitorBus, print_step_by_step
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -35,6 +36,9 @@ def build_parser() -> argparse.ArgumentParser:
     run_p.add_argument("--offline", action="store_true", help="Use deterministic offline fixtures.")
     run_p.add_argument("--tui", action="store_true", help="Render live Rich TUI monitor during run.")
     run_p.add_argument("--fsm", action="store_true", help="Use BoundedPinProofController (SQLite WAL + AtomicEpochGate).")
+    run_p.add_argument("--step-by-step", action="store_true", help="Print every StepTrace Feature, Input, and Output sequentially.")
+    run_p.add_argument("--step-pause", type=float, default=0.0, help="Seconds to pause between steps in --step-by-step mode.")
+    run_p.add_argument("--open-report", action="store_true", help="Open generated visual_report.html in default browser.")
 
     # pinproof run-hostile
     hostile_p = sub.add_parser("run-hostile", help="Run hostile PDF prompt-injection test.")
@@ -68,7 +72,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "verify-audit" or (args.command == "audit" and args.audit_command == "verify"):
-        ok, msg = verify_audit_jsonl(args.log_path)
+        if args.log_path.suffix == ".db":
+            store = StateStore(args.log_path)
+            try:
+                ok, count = store.verify_audit_chain()
+                msg = f"Verified {count} SQLite WAL audit records cleanly." if ok else f"SQLite audit chain tamper detected ({count} records)."
+            finally:
+                store.close()
+        else:
+            ok, msg = verify_audit_jsonl(args.log_path)
         print(msg)
         return 0 if ok else 1
 
@@ -83,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
         constraints = load_board_constraints(args.constraints)
         run_id = f"run-{uuid.uuid4().hex[:8]}"
         before_hashes = compute_project_sha256_map(args.project)
-        if args.fsm:
+        if args.fsm or args.step_by_step:
             pcn_obj = PcnEvent.model_validate_json(args.pcn.read_text(encoding="utf-8"))
             if args.tui:
                 with RichMonitorBus(live_enabled=True) as bus:
@@ -103,6 +115,12 @@ def main(argv: list[str] | None = None) -> int:
                     pcn=pcn_obj,
                     offline=args.offline,
                 )
+            if args.step_by_step:
+                print_step_by_step(fsm_res.steps, pause_s=args.step_pause)
+            if args.open_report:
+                report_path = Path("eco_bundles") / run_id / "visual_report.html"
+                if report_path.exists():
+                    webbrowser.open(report_path.resolve().as_uri())
             print(f"FSM Run {run_id} completed with status={fsm_res.status.value} selected={fsm_res.selected_mpn}")
             return 0
         if args.tui:

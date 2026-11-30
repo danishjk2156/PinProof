@@ -1,0 +1,9 @@
+--- a/bom_baseline.csv
++++ b/bom_post.csv
+@@ -4,5 +4,5 @@
+ 
+ C2,4.7uF,Capacitor_SMD:C_0603_1608Metric,CL10A106KP8NNNC,Samsung Electro-Mechanics,,~,4.7uF 10V X5R 0603 Ceramic Output Capacitor,1
+ 
+-U1,TLV70033DDCR,Package_TO_SOT_SMD:SOT-23-5,TLV70033DDCR,Texas Instruments,SOT-23-5 (DBV),https://www.ti.com/lit/ds/symlink/tlv700.pdf,"200mA Low-Dropout Regulator, 3.3V Fixed Output, SOT-23-5",1
++U1,TPS7A0533PDBVR,Package_TO_SOT_SMD:SOT-23-5,TPS7A0533PDBVR,Texas Instruments,SOT-23-5 (DBV),https://www.ti.com/lit/ds/symlink/tlv700.pdf,"PinProof Tier 1 qualified LDO drop-in (TPS7A0533PDBVR, SBVS254D (February 2018 – Revised August 2019))",1
+ 

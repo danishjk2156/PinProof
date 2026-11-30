@@ -124,10 +124,23 @@ export interface KillSwitchReport {
 
 export type NavView =
   | "monitor"
+  | "trace"
   | "hardware"
   | "verification"
   | "eco"
   | "audit";
+
+export interface StepTrace {
+  step_number: number;
+  step_name: string;
+  feature_ids: string[];
+  feature_names: string[];
+  module_path: string;
+  input_payload: Record<string, unknown>;
+  output_payload: Record<string, unknown>;
+  verdict_or_status: string;
+  duration_ms: number;
+}
 
 export type PipelineStageState = "pending" | "active" | "done" | "error" | "halted";
 

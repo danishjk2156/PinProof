@@ -43,9 +43,16 @@ htmlcov/
 audit_logs/
 eco_bundles/
 pinproof.db*
+pinproof_state.db*
 *.kicad_prl
 *.jsonl
 !fixtures/**/*.jsonl
+!traces/audit_log.jsonl
+
+# Temporary workspace artifacts & demo recordings
+fixed/
+*.zip
+demo_video/
 
 # Frontend & Browser artifacts
 frontend/node_modules/

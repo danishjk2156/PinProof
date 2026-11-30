@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import signal
 from pathlib import Path
 from typing import Any
 
@@ -27,8 +29,26 @@ from pinproof.contracts import (
     VerificationKernel,
     VerificationResult,
 )
-from pinproof.orchestrator.graph import OrchestratorDeps, build_orchestrator_graph
-from pinproof.verifier.z3_kernel import Z3LdoVerifier
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pinproof.orchestrator.graph import OrchestratorDeps
+
+
+def resolve_datasheet_pdf(
+    candidate_mpn: str,
+    manifest_path: Path = Path("fixtures/datasheets/manifest.json"),
+) -> Path:
+    """Resolve a candidate MPN to its local datasheet PDF via manifest.json."""
+    if manifest_path.exists():
+        try:
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            for entry in data.get("datasheets", []):
+                if str(entry.get("mpn", "")).strip().upper() == candidate_mpn.strip().upper():
+                    return Path(entry["local_path"])
+        except Exception:
+            pass
+    return Path(f"fixtures/datasheets/{candidate_mpn}.pdf")
 
 
 def compute_project_sha256_map(project_dir: Path) -> dict[str, str]:
@@ -111,18 +131,41 @@ class _DefaultPolicyGate:
 
 
 class _DefaultKillSwitch:
-    def __init__(self) -> None:
+    """Process-level KillSwitchSupervisor with real OS PID termination and SQLite control-plane sync."""
+
+    def __init__(self, state_db_path: Path | None = None) -> None:
         self._killed: dict[str, str] = {}
         self._pids: dict[str, list[int]] = {}
+        self._state_db_path = state_db_path
 
     def register_pid(self, run_id: str, pid: int) -> None:
         self._pids.setdefault(run_id, []).append(pid)
 
     def is_killed(self, run_id: str) -> bool:
-        return run_id in self._killed
+        if run_id in self._killed:
+            return True
+        if self._state_db_path and self._state_db_path.exists():
+            try:
+                from pinproof.controller.fsm import StateStore
+                st = StateStore(self._state_db_path)
+                try:
+                    _ep, killed, _reason = st.get_control_state()
+                    return killed
+                finally:
+                    st.close()
+            except Exception:
+                return False
+        return False
 
     def trigger_kill(self, run_id: str, reason: str) -> None:
         self._killed[run_id] = reason
+        for pid in list(self._pids.get(run_id, [])):
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            except PermissionError:
+                pass
 
 
 class _DefaultJsonlAuditLogger:
@@ -189,15 +232,31 @@ def build_pinproof_app(
     """Build the PinProof LangGraph application with injected or real subsystem defaults."""
     from pinproof.evidence import DoclingEvidenceExtractor
     from pinproof.kicad import DefaultTier1PolicyGate, KiCadEcoStager
+    from pinproof.orchestrator.graph import OrchestratorDeps, build_orchestrator_graph
+    from pinproof.verifier.z3_kernel import Z3LdoVerifier
 
     ks = kill_switch or _DefaultKillSwitch()
-    pg = policy_gate or DefaultTier1PolicyGate()
+    base_pg = policy_gate or DefaultTier1PolicyGate()
+
+    class _KillAwarePolicyGate:
+        def authorize(self, action: str, context: dict[str, Any]) -> PolicyDecision:
+            rid = str(context.get("run_id", ""))
+            if rid and ks.is_killed(rid):
+                return PolicyDecision(
+                    allowed=False,
+                    action=action,
+                    reason="Run terminated by KillSwitchSupervisor.",
+                    rule_id="KILL_SWITCH_ACTIVE",
+                )
+            return base_pg.authorize(action, context)
+
+    pg = _KillAwarePolicyGate()
     al = audit or _DefaultJsonlAuditLogger(audit_log_path)
     mb = monitor or _DefaultMonitorBus()
     vk = verifier or Z3LdoVerifier()
     tr = trigger or _DefaultFilePcnTrigger(pcn_path)
     ex = extractor or DoclingEvidenceExtractor(offline_mode=offline)
-    st = stager or KiCadEcoStager(policy_gate=pg, kill_switch=ks)
+    st = stager or KiCadEcoStager(policy_gate=pg, kill_switch=ks, allow_offline_fallback=offline)
 
     deps = OrchestratorDeps(
         trigger=tr,

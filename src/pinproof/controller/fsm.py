@@ -295,6 +295,7 @@ class RunResult:
     incomplete: list[dict[str, Any]]
     eco_bundle: dict[str, Any] | None = None
     halt_reason: str = ""
+    steps: list[dict[str, Any]] = field(default_factory=list)
 
 
 class BoundedPinProofController:
@@ -322,8 +323,56 @@ class BoundedPinProofController:
         self._store.append_audit(run_id, event_type, payload)
         self._on_event(event_type, payload)
 
-    def run(self, run_id: str, target_mpn: str, candidate_queue: list[str]) -> RunResult:
+    def _emit_step(
+        self,
+        run_id: str,
+        steps: list[dict[str, Any]],
+        *,
+        step_number: int,
+        step_name: str,
+        feature_ids: list[str],
+        feature_names: list[str],
+        module_path: str,
+        input_payload: dict[str, Any],
+        output_payload: dict[str, Any],
+        verdict_or_status: str,
+        duration_ms: float,
+        visual_widgets: list[dict[str, Any]] | None = None,
+    ) -> None:
+        status_map = {
+            "REJECT": "REJECT",
+            "INCOMPLETE": "INCOMPLETE",
+            "HALTED_KILLED": "KILLED",
+            "KILLED": "KILLED",
+            "MODEL_INCONSISTENT": "HALTED",
+            "HUMAN_REVIEW": "HALTED",
+        }
+        trace = {
+            "step_number": step_number,
+            "step_name": step_name,
+            "feature_ids": feature_ids,
+            "feature_names": feature_names,
+            "module_path": module_path,
+            "status": status_map.get(verdict_or_status, "PASS"),
+            "input_payload": input_payload,
+            "output_payload": output_payload,
+            "visual_widgets": list(visual_widgets or []),
+            "verdict_or_status": verdict_or_status,
+            "duration_ms": round(duration_ms, 2),
+        }
+        steps.append(trace)
+        self._emit(run_id, "STEP_TRACE", trace)
+
+    def run(
+        self,
+        run_id: str,
+        target_mpn: str,
+        candidate_queue: list[str],
+        *,
+        initial_steps: list[dict[str, Any]] | None = None,
+    ) -> RunResult:
         epoch_id, killed, _ = self._store.get_control_state()
+        steps: list[dict[str, Any]] = list(initial_steps or [])
         if killed:
             return RunResult(
                 run_id=run_id,
@@ -333,6 +382,7 @@ class BoundedPinProofController:
                 rejected=[],
                 incomplete=[],
                 halt_reason="Kill switch already active before run start.",
+                steps=steps,
             )
 
         started = time.monotonic()
@@ -347,24 +397,51 @@ class BoundedPinProofController:
             try:
                 self._gate.assert_live(epoch_id, run_id, f"select:{candidate}")
             except KillSwitchTrippedError as exc:
-                return self._finish(run_id, target_mpn, epoch_id, RunStatus.HALTED_KILLED, None, evaluated, rejected, incomplete, None, str(exc))
+                self._emit_step(
+                    run_id,
+                    steps,
+                    step_number=len(steps) + 1,
+                    step_name="Audit & Kill Safety",
+                    feature_ids=["F8", "F9"],
+                    feature_names=["SIGKILL Supervisor", "SHA-256 Audit Chain"],
+                    module_path="src/pinproof/controller/fsm.py",
+                    input_payload={"run_id": run_id, "expected_epoch": epoch_id},
+                    output_payload={"status": RunStatus.HALTED_KILLED.value, "reason": str(exc)},
+                    verdict_or_status=RunStatus.HALTED_KILLED.value,
+                    duration_ms=0.1,
+                )
+                return self._finish(run_id, target_mpn, epoch_id, RunStatus.HALTED_KILLED, None, evaluated, rejected, incomplete, None, str(exc), steps)
 
             if evaluated >= self._budgets.max_candidates:
-                return self._finish(run_id, target_mpn, epoch_id, RunStatus.HALTED_BUDGET, None, evaluated, rejected, incomplete, None, "max_candidates reached")
+                return self._finish(run_id, target_mpn, epoch_id, RunStatus.HALTED_BUDGET, None, evaluated, rejected, incomplete, None, "max_candidates reached", steps)
             if (time.monotonic() - started) > self._budgets.deadline_seconds:
-                return self._finish(run_id, target_mpn, epoch_id, RunStatus.HALTED_BUDGET, None, evaluated, rejected, incomplete, None, "deadline_seconds exceeded")
+                return self._finish(run_id, target_mpn, epoch_id, RunStatus.HALTED_BUDGET, None, evaluated, rejected, incomplete, None, "deadline_seconds exceeded", steps)
 
             evaluated += 1
+            t_step = time.monotonic()
             self._emit(run_id, "CANDIDATE_SELECTED", {"candidate_mpn": candidate, "index": evaluated})
 
             evidence = self._extract_with_retry(run_id, epoch_id, candidate)
             if evidence is None:
                 _, is_killed, _ = self._store.get_control_state()
                 if is_killed:
-                    return self._finish(run_id, target_mpn, epoch_id, RunStatus.HALTED_KILLED, None, evaluated, rejected, incomplete, None, "Killed during extraction")
+                    return self._finish(run_id, target_mpn, epoch_id, RunStatus.HALTED_KILLED, None, evaluated, rejected, incomplete, None, "Killed during extraction", steps)
                 gap = {"candidate_mpn": candidate, "reason": "Extraction retries exhausted"}
                 incomplete.append(gap)
                 self._store.record_attempt(run_id, candidate, Verdict.INCOMPLETE, gap)
+                self._emit_step(
+                    run_id,
+                    steps,
+                    step_number=len(steps) + 1,
+                    step_name=f"Candidate {evaluated} ({candidate})",
+                    feature_ids=["F4"],
+                    feature_names=["Docling + 0-Tool LLM"],
+                    module_path="src/pinproof/evidence/extractor.py",
+                    input_payload={"candidate_index": evaluated, "candidate_mpn": candidate},
+                    output_payload={"verdict": Verdict.INCOMPLETE.value, **gap},
+                    verdict_or_status=Verdict.INCOMPLETE.value,
+                    duration_ms=(time.monotonic() - t_step) * 1000.0,
+                )
                 continue
 
             if evidence.incomplete:
@@ -372,15 +449,89 @@ class BoundedPinProofController:
                 incomplete.append(gap)
                 self._store.record_attempt(run_id, candidate, Verdict.INCOMPLETE, gap)
                 self._emit(run_id, "CANDIDATE_INCOMPLETE", gap)
+                self._emit_step(
+                    run_id,
+                    steps,
+                    step_number=len(steps) + 1,
+                    step_name=f"Candidate {evaluated} ({candidate})",
+                    feature_ids=["F4", "F5"],
+                    feature_names=["Provenance Validator", "Fail-Closed Evidence Gate"],
+                    module_path="src/pinproof/evidence/validator.py",
+                    input_payload={"candidate_index": evaluated, "candidate_mpn": candidate},
+                    output_payload={"verdict": Verdict.INCOMPLETE.value, **gap, "controller_decision": "RECORD_GAP_AND_ADVANCE"},
+                    verdict_or_status=Verdict.INCOMPLETE.value,
+                    duration_ms=(time.monotonic() - t_step) * 1000.0,
+                    visual_widgets=[
+                        {
+                            "type": "spec_table",
+                            "title": f"{candidate} Completeness Matrix",
+                            "rows": [
+                                {"field": f, "status": "MISSING / TYPICAL_ONLY", "ok": False}
+                                for f in (evidence.missing_fields or ["required_guaranteed_spec"])
+                            ],
+                        }
+                    ],
+                )
                 continue
 
             outcome = self._verifier(evidence)
             self._store.record_attempt(run_id, candidate, outcome.verdict, dataclasses.asdict(outcome))
             self._emit(run_id, "CANDIDATE_VERIFIED", dataclasses.asdict(outcome))
+            widgets: list[dict[str, Any]] = []
+            if outcome.verdict == Verdict.REJECT:
+                ce = outcome.counterexample or {}
+                widgets.append(
+                    {
+                        "type": "margin_bar",
+                        "title": f"{candidate} Voltage / Envelope Refutation",
+                        "limit": ce.get("limit_v", 5.5),
+                        "actual": ce.get("vin_v", 6.0),
+                        "unit": "V",
+                        "violation": True,
+                        "detail": outcome.reason,
+                    }
+                )
+            elif outcome.verdict == Verdict.BOUNDED_PASS:
+                widgets.append(
+                    {
+                        "type": "rule_matrix",
+                        "title": f"{candidate} 8-Rule Z3 Proof Grid",
+                        "rules": [
+                            {"rule": r, "z3": "UNSAT", "ok": True}
+                            for r in [
+                                "VIN_OP_ABS_MAX", "VOUT_ACCURACY", "IOUT_MIN_LOAD", "DROPOUT_HEADROOM",
+                                "IQ_SHUTDOWN", "COUT_ESR_STABILITY", "THERMAL_SCREEN", "PIN_PACKAGE_PARITY",
+                            ]
+                        ],
+                    }
+                )
+            self._emit_step(
+                run_id,
+                steps,
+                step_number=len(steps) + 1,
+                step_name=f"Candidate {evaluated} ({candidate})",
+                feature_ids=["F4", "F5"],
+                feature_names=["Docling + 0-Tool LLM", "Z3 Phase 2 Refutation"],
+                module_path="src/pinproof/verifier/z3_kernel.py",
+                input_payload={
+                    "candidate_index": evaluated,
+                    "candidate_mpn": candidate,
+                    "source_sha256": evidence.source_sha256,
+                },
+                output_payload={
+                    "verdict": outcome.verdict.value,
+                    "tier": outcome.tier,
+                    "counterexample": outcome.counterexample,
+                    "reason": outcome.reason,
+                },
+                verdict_or_status=outcome.verdict.value,
+                duration_ms=(time.monotonic() - t_step) * 1000.0,
+                visual_widgets=widgets,
+            )
 
             if outcome.verdict == Verdict.MODEL_INCONSISTENT:
                 return self._finish(
-                    run_id, target_mpn, epoch_id, RunStatus.HALTED_INCONSISTENT, None, evaluated, rejected, incomplete, None, outcome.reason
+                    run_id, target_mpn, epoch_id, RunStatus.HALTED_INCONSISTENT, None, evaluated, rejected, incomplete, None, outcome.reason, steps
                 )
 
             if outcome.verdict == Verdict.REJECT:
@@ -392,23 +543,59 @@ class BoundedPinProofController:
                 continue
 
             if outcome.verdict == Verdict.BOUNDED_PASS and outcome.tier == "TIER_1":
+                t_eco = time.monotonic()
                 try:
                     with self._gate.atomic_write_guard(epoch_id, run_id, f"stage_eco:{candidate}"):
                         eco_bundle = self._stager(candidate, outcome)
                 except KillSwitchTrippedError as exc:
-                    return self._finish(run_id, target_mpn, epoch_id, RunStatus.HALTED_KILLED, None, evaluated, rejected, incomplete, None, str(exc))
+                    self._emit_step(
+                        run_id,
+                        steps,
+                        step_number=len(steps) + 1,
+                        step_name="Audit & Kill Safety",
+                        feature_ids=["F6", "F8"],
+                        feature_names=["AtomicEpochGate", "SIGKILL Supervisor"],
+                        module_path="src/pinproof/controller/fsm.py",
+                        input_payload={"run_id": run_id, "expected_epoch_id": epoch_id, "candidate": candidate},
+                        output_payload={"write_blocked": True, "status": RunStatus.HALTED_KILLED.value, "reason": str(exc)},
+                        verdict_or_status=RunStatus.HALTED_KILLED.value,
+                        duration_ms=(time.monotonic() - t_eco) * 1000.0,
+                    )
+                    return self._finish(run_id, target_mpn, epoch_id, RunStatus.HALTED_KILLED, None, evaluated, rejected, incomplete, None, str(exc), steps)
 
                 self._emit(run_id, "ECO_STAGED_PENDING_APPROVAL", {"candidate_mpn": candidate, "eco_bundle": eco_bundle})
+                self._emit_step(
+                    run_id,
+                    steps,
+                    step_number=len(steps) + 1,
+                    step_name="Epoch Gate & KiCad ECO",
+                    feature_ids=["F6", "F7"],
+                    feature_names=["AtomicEpochGate", "Git Worktree S-Expr"],
+                    module_path="src/pinproof/kicad/eco_stager.py",
+                    input_payload={"run_id": run_id, "expected_epoch_id": epoch_id, "new_mpn": candidate},
+                    output_payload={"policy_gate": "ALLOWED", "eco_bundle": eco_bundle, "terminal_status": RunStatus.PENDING_APPROVAL.value},
+                    verdict_or_status=RunStatus.PENDING_APPROVAL.value,
+                    duration_ms=(time.monotonic() - t_eco) * 1000.0,
+                    visual_widgets=[
+                        {
+                            "type": "git_diff",
+                            "title": "Metadata-Only Tier 1 S-Expr ECO",
+                            "branch": eco_bundle.get("worktree_path", ""),
+                            "netlist_equal": eco_bundle.get("netlist_equal", True),
+                            "diff": f'- (property "MPN" "{target_mpn}")\n+ (property "MPN" "{candidate}")',
+                        }
+                    ],
+                )
                 return self._finish(
-                    run_id, target_mpn, epoch_id, RunStatus.PENDING_APPROVAL, candidate, evaluated, rejected, incomplete, eco_bundle, ""
+                    run_id, target_mpn, epoch_id, RunStatus.PENDING_APPROVAL, candidate, evaluated, rejected, incomplete, eco_bundle, "", steps
                 )
 
             return self._finish(
-                run_id, target_mpn, epoch_id, RunStatus.HALTED_HUMAN_REVIEW, candidate, evaluated, rejected, incomplete, None, outcome.reason or "Requires human engineering review"
+                run_id, target_mpn, epoch_id, RunStatus.HALTED_HUMAN_REVIEW, candidate, evaluated, rejected, incomplete, None, outcome.reason or "Requires human engineering review", steps
             )
 
         return self._finish(
-            run_id, target_mpn, epoch_id, RunStatus.HALTED_HUMAN_REVIEW, None, evaluated, rejected, incomplete, None, "No qualifying Tier 1 candidate found in queue"
+            run_id, target_mpn, epoch_id, RunStatus.HALTED_HUMAN_REVIEW, None, evaluated, rejected, incomplete, None, "No qualifying Tier 1 candidate found in queue", steps
         )
 
     def _extract_with_retry(self, run_id: str, epoch_id: int, candidate: str) -> EvidenceBundle | None:
@@ -436,6 +623,7 @@ class BoundedPinProofController:
         incomplete: list[dict[str, Any]],
         eco_bundle: dict[str, Any] | None,
         halt_reason: str,
+        steps: list[dict[str, Any]] | None = None,
     ) -> RunResult:
         res = RunResult(
             run_id=run_id,
@@ -446,6 +634,7 @@ class BoundedPinProofController:
             incomplete=incomplete,
             eco_bundle=eco_bundle,
             halt_reason=halt_reason,
+            steps=list(steps or []),
         )
         self._store.upsert_run(run_id, target_mpn, epoch_id, status, selected_mpn, dataclasses.asdict(res))
         self._emit(run_id, "RUN_FINISHED", {"status": status.value, "selected_mpn": selected_mpn, "halt_reason": halt_reason})

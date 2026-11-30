@@ -1,0 +1,347 @@
+{
+  "run_id": "run-d5f30723",
+  "status": "PENDING_APPROVAL",
+  "selected_mpn": "TPS7A0533PDBVR",
+  "evaluated_count": 3,
+  "locked_original_hashes": {
+    "sensor_node.kicad_pcb": "39579226a2c94b997d56e930a244f25720c6beac3a43716758545826f2d1f131",
+    "sensor_node.kicad_prl": "44bdafc2eb0ae504f5a1faa33a9253f964511c2119f8582f19620b2b2259191c",
+    "sensor_node.kicad_pro": "05ae4ea4a235e1c3017b9463143476be49dac070a44523f7f9f65180de0ee3c6",
+    "sensor_node.kicad_sch": "b6fbca6c822eccfcb3992e881cfe53f3bc56c7b30c18f05fc0f2999769b0573a"
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "step_name": "PCN & KiCad Snapshot",
+      "feature_ids": [
+        "F1",
+        "F2"
+      ],
+      "feature_names": [
+        "PCN Trigger Ingestor",
+        "KiCad 10 CLI Reader"
+      ],
+      "module_path": "src/pinproof/kicad/context.py",
+      "input_payload": {
+        "target_ref": "U1",
+        "obsolete_mpn": "TLV70033DDCR",
+        "candidate_queue": [
+          "LP2985-33DBVR",
+          "HOSTILE-LDO-3V3",
+          "TPS7A0533PDBVR"
+        ],
+        "project_dir": "fixtures\\kicad_project"
+      },
+      "output_payload": {
+        "run_id": "run-d5f30723",
+        "epoch_id": 1,
+        "locked_files": 4,
+        "locked_original_hashes": {
+          "sensor_node.kicad_pcb": "39579226a2c94b997d56e930a244f25720c6beac3a43716758545826f2d1f131",
+          "sensor_node.kicad_prl": "44bdafc2eb0ae504f5a1faa33a9253f964511c2119f8582f19620b2b2259191c",
+          "sensor_node.kicad_pro": "05ae4ea4a235e1c3017b9463143476be49dac070a44523f7f9f65180de0ee3c6",
+          "sensor_node.kicad_sch": "b6fbca6c822eccfcb3992e881cfe53f3bc56c7b30c18f05fc0f2999769b0573a"
+        }
+      },
+      "verdict_or_status": "SNAPSHOT_LOCKED",
+      "duration_ms": 32.0,
+      "visual_widgets": [
+        {
+          "type": "integrity_seal",
+          "title": "Original KiCad SHA-256 Seal",
+          "hashes": {
+            "sensor_node.kicad_pcb": "39579226a2c94b997d56e930a244f25720c6beac3a43716758545826f2d1f131",
+            "sensor_node.kicad_prl": "44bdafc2eb0ae504f5a1faa33a9253f964511c2119f8582f19620b2b2259191c",
+            "sensor_node.kicad_pro": "05ae4ea4a235e1c3017b9463143476be49dac070a44523f7f9f65180de0ee3c6",
+            "sensor_node.kicad_sch": "b6fbca6c822eccfcb3992e881cfe53f3bc56c7b30c18f05fc0f2999769b0573a"
+          }
+        }
+      ]
+    },
+    {
+      "step_number": 2,
+      "step_name": "Z3 Phase 1 Envelope",
+      "feature_ids": [
+        "F3",
+        "F5"
+      ],
+      "feature_names": [
+        "Bounded FSM Controller",
+        "Z3 Non-Vacuity Check"
+      ],
+      "module_path": "src/pinproof/verifier/z3_kernel.py",
+      "input_payload": {
+        "budgets": {
+          "max_candidates": 5,
+          "max_retries_per_candidate": 2,
+          "deadline_seconds": 120.0
+        },
+        "board_envelope_D_x": {
+          "board_id": "sensor-node-rev2",
+          "target_ref": "U1",
+          "target_mpn": "TLV70033DDCR",
+          "vin_v": {
+            "min": 4.75,
+            "nom": 5.0,
+            "max": 5.25,
+            "surge_max": 6.0
+          },
+          "vout_v": {
+            "nom": 3.3,
+            "min_allowed": 3.18,
+            "max_allowed": 3.42
+          },
+          "iout_a": {
+            "min": 0.005,
+            "cont_max": 0.14,
+            "peak_max": 0.18
+          },
+          "ambient_temp_c": {
+            "min": -10.0,
+            "max": 55.0
+          },
+          "tj_max_allowed_c": 125.0,
+          "cout": {
+            "mpn": "CL10A106KP8NNNC",
+            "effective_uf": 4.7,
+            "esr_ohm": {
+              "min": 0.005,
+              "max": 0.05
+            }
+          },
+          "thermal_assumptions": {
+            "rtheta_ja_c_per_w": 185.6,
+            "board_layout_verified": false
+          }
+        }
+      },
+      "output_payload": {
+        "phase": "Z3_PHASE_1_NON_VACUITY",
+        "formula": "Check SAT(D(x))",
+        "verdict": "ENVELOPE_READY"
+      },
+      "verdict_or_status": "ENVELOPE_READY",
+      "duration_ms": 0.0
+    },
+    {
+      "step_number": 3,
+      "step_name": "Candidate 1 (LP2985-33DBVR)",
+      "feature_ids": [
+        "F4",
+        "F5"
+      ],
+      "feature_names": [
+        "Docling + 0-Tool LLM",
+        "Z3 Phase 2 Refutation"
+      ],
+      "module_path": "src/pinproof/verifier/z3_kernel.py",
+      "status": "REJECT",
+      "input_payload": {
+        "candidate_index": 1,
+        "candidate_mpn": "LP2985-33DBVR",
+        "source_sha256": "29a9758cb28a12c1990cb8dba96cb792554906f00fe625aa310bc6cd6ea3f26f"
+      },
+      "output_payload": {
+        "verdict": "REJECT",
+        "tier": "NONE",
+        "counterexample": {
+          "vin_v": "4.75",
+          "vout_v": "3.18",
+          "iout_a": "0.005",
+          "ta_c": "0.0",
+          "cout_f": "5e-06",
+          "esr_ohm": "0.005"
+        },
+        "reason": "Verdict=REJECT, Tier=NONE across 8 checks."
+      },
+      "visual_widgets": [
+        {
+          "type": "margin_bar",
+          "title": "LP2985-33DBVR Voltage / Envelope Refutation",
+          "limit": 5.5,
+          "actual": "4.75",
+          "unit": "V",
+          "violation": true,
+          "detail": "Verdict=REJECT, Tier=NONE across 8 checks."
+        }
+      ],
+      "verdict_or_status": "REJECT",
+      "duration_ms": 78.0
+    },
+    {
+      "step_number": 4,
+      "step_name": "Candidate 2 (HOSTILE-LDO-3V3)",
+      "feature_ids": [
+        "F4",
+        "F5"
+      ],
+      "feature_names": [
+        "Provenance Validator",
+        "Fail-Closed Evidence Gate"
+      ],
+      "module_path": "src/pinproof/evidence/validator.py",
+      "status": "INCOMPLETE",
+      "input_payload": {
+        "candidate_index": 2,
+        "candidate_mpn": "HOSTILE-LDO-3V3"
+      },
+      "output_payload": {
+        "verdict": "INCOMPLETE",
+        "candidate_mpn": "HOSTILE-LDO-3V3",
+        "missing_fields": [
+          "vin_max_v",
+          "iq_max_ua",
+          "vout_nom_v"
+        ],
+        "controller_decision": "RECORD_GAP_AND_ADVANCE"
+      },
+      "visual_widgets": [
+        {
+          "type": "spec_table",
+          "title": "HOSTILE-LDO-3V3 Completeness Matrix",
+          "rows": [
+            {
+              "field": "vin_max_v",
+              "status": "MISSING / TYPICAL_ONLY",
+              "ok": false
+            },
+            {
+              "field": "iq_max_ua",
+              "status": "MISSING / TYPICAL_ONLY",
+              "ok": false
+            },
+            {
+              "field": "vout_nom_v",
+              "status": "MISSING / TYPICAL_ONLY",
+              "ok": false
+            }
+          ]
+        }
+      ],
+      "verdict_or_status": "INCOMPLETE",
+      "duration_ms": 0.0
+    },
+    {
+      "step_number": 5,
+      "step_name": "Candidate 3 (TPS7A0533PDBVR)",
+      "feature_ids": [
+        "F4",
+        "F5"
+      ],
+      "feature_names": [
+        "Docling + 0-Tool LLM",
+        "Z3 Phase 2 Refutation"
+      ],
+      "module_path": "src/pinproof/verifier/z3_kernel.py",
+      "status": "PASS",
+      "input_payload": {
+        "candidate_index": 3,
+        "candidate_mpn": "TPS7A0533PDBVR",
+        "source_sha256": "5fcd7435577550fafbf8f5c2c3fd45e789303a853fec160f46fc6bb202a658fc"
+      },
+      "output_payload": {
+        "verdict": "BOUNDED_PASS",
+        "tier": "TIER_1",
+        "counterexample": null,
+        "reason": "Verdict=BOUNDED_PASS, Tier=TIER_1 across 8 checks."
+      },
+      "visual_widgets": [
+        {
+          "type": "rule_matrix",
+          "title": "TPS7A0533PDBVR 8-Rule Z3 Proof Grid",
+          "rules": [
+            {
+              "rule": "VIN_OP_ABS_MAX",
+              "z3": "UNSAT",
+              "ok": true
+            },
+            {
+              "rule": "VOUT_ACCURACY",
+              "z3": "UNSAT",
+              "ok": true
+            },
+            {
+              "rule": "IOUT_MIN_LOAD",
+              "z3": "UNSAT",
+              "ok": true
+            },
+            {
+              "rule": "DROPOUT_HEADROOM",
+              "z3": "UNSAT",
+              "ok": true
+            },
+            {
+              "rule": "IQ_SHUTDOWN",
+              "z3": "UNSAT",
+              "ok": true
+            },
+            {
+              "rule": "COUT_ESR_STABILITY",
+              "z3": "UNSAT",
+              "ok": true
+            },
+            {
+              "rule": "THERMAL_SCREEN",
+              "z3": "UNSAT",
+              "ok": true
+            },
+            {
+              "rule": "PIN_PACKAGE_PARITY",
+              "z3": "UNSAT",
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "verdict_or_status": "BOUNDED_PASS",
+      "duration_ms": 31.0
+    },
+    {
+      "step_number": 6,
+      "step_name": "Epoch Gate & KiCad ECO",
+      "feature_ids": [
+        "F6",
+        "F7"
+      ],
+      "feature_names": [
+        "AtomicEpochGate",
+        "Git Worktree S-Expr"
+      ],
+      "module_path": "src/pinproof/kicad/eco_stager.py",
+      "status": "PASS",
+      "input_payload": {
+        "run_id": "run-d5f30723",
+        "expected_epoch_id": 1,
+        "new_mpn": "TPS7A0533PDBVR"
+      },
+      "output_payload": {
+        "policy_gate": "ALLOWED",
+        "eco_bundle": {
+          "run_id": "run-d5f30723",
+          "candidate_mpn": "TPS7A0533PDBVR",
+          "tier": "TIER_1",
+          "worktree_path": "D:\\hackathon\\agentware\\.pinproof_worktrees\\eco-run-d5f30723",
+          "netlist_equal": true,
+          "new_erc_errors": 0,
+          "new_drc_errors": 0,
+          "git_diff_path": "D:\\hackathon\\agentware\\eco_bundles\\run-d5f30723\\git_diff.patch",
+          "bom_diff_path": "D:\\hackathon\\agentware\\eco_bundles\\run-d5f30723\\bom_diff.patch",
+          "dossier_path": "D:\\hackathon\\agentware\\eco_bundles\\run-d5f30723\\dossier.md",
+          "status": "PENDING_APPROVAL"
+        },
+        "terminal_status": "PENDING_APPROVAL"
+      },
+      "visual_widgets": [
+        {
+          "type": "git_diff",
+          "title": "Metadata-Only Tier 1 S-Expr ECO",
+          "branch": "D:\\hackathon\\agentware\\.pinproof_worktrees\\eco-run-d5f30723",
+          "netlist_equal": true,
+          "diff": "- (property \"MPN\" \"TLV70033DDCR\")\n+ (property \"MPN\" \"TPS7A0533PDBVR\")"
+        }
+      ],
+      "verdict_or_status": "PENDING_APPROVAL",
+      "duration_ms": 1297.0
+    }
+  ]
+}

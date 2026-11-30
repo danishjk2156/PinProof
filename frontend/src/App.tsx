@@ -6,6 +6,7 @@ import {
   Lock,
   ShieldAlert,
   ShieldCheck,
+  Terminal,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AuditTrailPanel } from "./components/AuditTrailPanel";
@@ -14,6 +15,7 @@ import { KiCadVisualizer } from "./components/KiCadVisualizer";
 import { PipelineStepper } from "./components/PipelineStepper";
 import { ProvenanceInspector } from "./components/ProvenanceInspector";
 import { SafetyHeader } from "./components/SafetyHeader";
+import { StepTraceInspector } from "./components/StepTraceInspector";
 import { TelemetryGauges } from "./components/TelemetryGauges";
 import { UploadRunModal, type ParsedKiCadData, type UploadedRunContext } from "./components/UploadRunModal";
 import { VerificationMatrix } from "./components/VerificationMatrix";
@@ -29,6 +31,7 @@ import {
   DEMO_CANDIDATES,
   DEMO_ECO_BUNDLE,
   DEMO_KICAD_FILES,
+  DEMO_STEP_TRACES,
   DEMO_VERIFICATIONS,
   INITIAL_STAGES,
 } from "./lib/mockStream";
@@ -203,6 +206,7 @@ export default function App() {
 
   const navItems: Array<{ id: NavView; label: string; badge?: string; icon: typeof Activity }> = [
     { id: "monitor", label: "Overview", icon: Activity },
+    { id: "trace", label: "Feature I/O Trace", badge: "7", icon: Terminal },
     { id: "hardware", label: "KiCad & Context", icon: Cpu },
     { id: "verification", label: "Z3 Proofs", badge: "8", icon: FileCheck2 },
     { id: "eco", label: "ECO Staging", icon: GitBranch },
@@ -431,7 +435,13 @@ export default function App() {
                 verification={DEMO_VERIFICATIONS[selectedMpn]}
                 kicadHashes={kicadHashes}
               />
+
+              <StepTraceInspector traces={DEMO_STEP_TRACES} runId={runId} />
             </>
+          )}
+
+          {view === "trace" && (
+            <StepTraceInspector traces={DEMO_STEP_TRACES} runId={runId} />
           )}
 
           {view === "hardware" && (

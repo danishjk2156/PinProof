@@ -77,6 +77,38 @@
       ]
     },
     {
+      "id": "src.pinproof.controller.__init__",
+      "file": "src/pinproof/controller/__init__.py",
+      "symbols": []
+    },
+    {
+      "id": "src.pinproof.controller.fsm",
+      "file": "src/pinproof/controller/fsm.py",
+      "symbols": [
+        "Verdict",
+        "RunStatus",
+        "TransientExtractionError",
+        "KillSwitchTrippedError",
+        "EvidenceBundle",
+        "VerificationOutcome",
+        "RunBudgets",
+        "EvidenceExtractor",
+        "FormalVerifier",
+        "EcoStager",
+        "StateStore",
+        "AtomicEpochGate",
+        "RunResult",
+        "BoundedPinProofController"
+      ]
+    },
+    {
+      "id": "src.pinproof.controller.runner",
+      "file": "src/pinproof/controller/runner.py",
+      "symbols": [
+        "run_bounded_fsm"
+      ]
+    },
+    {
       "id": "src.pinproof.evidence.__init__",
       "file": "src/pinproof/evidence/__init__.py",
       "symbols": []
@@ -207,6 +239,13 @@
       "symbols": []
     },
     {
+      "id": "src.pinproof.monitor.tui",
+      "file": "src/pinproof/monitor/tui.py",
+      "symbols": [
+        "RichMonitorBus"
+      ]
+    },
+    {
       "id": "src.pinproof.orchestrator.__init__",
       "file": "src/pinproof/orchestrator/__init__.py",
       "symbols": []
@@ -259,164 +298,219 @@
   ],
   "edges": [
     {
-      "from": "src.pinproof.app",
-      "to": "pinproof.contracts",
-      "kind": "imports"
+      "source": "src.pinproof.app",
+      "target": "pinproof.contracts",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.app",
-      "to": "pinproof.orchestrator.graph",
-      "kind": "imports"
+      "source": "src.pinproof.app",
+      "target": "pinproof.orchestrator.graph",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.app",
-      "to": "pinproof.verifier.z3_kernel",
-      "kind": "imports"
+      "source": "src.pinproof.app",
+      "target": "pinproof.verifier.z3_kernel",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.app",
-      "to": "pinproof.evidence",
-      "kind": "imports"
+      "source": "src.pinproof.app",
+      "target": "pinproof.evidence",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.app",
-      "to": "pinproof.kicad",
-      "kind": "imports"
+      "source": "src.pinproof.app",
+      "target": "pinproof.kicad",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.cli",
-      "to": "pinproof.app",
-      "kind": "imports"
+      "source": "src.pinproof.cli",
+      "target": "pinproof.app",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.cli",
-      "to": "pinproof.contracts",
-      "kind": "imports"
+      "source": "src.pinproof.cli",
+      "target": "pinproof.contracts",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.contracts.__init__",
-      "to": "pinproof.contracts.interfaces",
-      "kind": "imports"
+      "source": "src.pinproof.cli",
+      "target": "pinproof.controller",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.contracts.__init__",
-      "to": "pinproof.contracts.models",
-      "kind": "imports"
+      "source": "src.pinproof.cli",
+      "target": "pinproof.monitor",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.contracts.interfaces",
-      "to": "pinproof.contracts.models",
-      "kind": "imports"
+      "source": "src.pinproof.contracts.__init__",
+      "target": "pinproof.contracts.interfaces",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.evidence.__init__",
-      "to": "pinproof.evidence.extractor",
-      "kind": "imports"
+      "source": "src.pinproof.contracts.__init__",
+      "target": "pinproof.contracts.models",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.evidence.__init__",
-      "to": "pinproof.evidence.parser",
-      "kind": "imports"
+      "source": "src.pinproof.contracts.interfaces",
+      "target": "pinproof.contracts.models",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.evidence.__init__",
-      "to": "pinproof.evidence.validator",
-      "kind": "imports"
+      "source": "src.pinproof.controller.__init__",
+      "target": "pinproof.controller.fsm",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.evidence.extractor",
-      "to": "pinproof.contracts",
-      "kind": "imports"
+      "source": "src.pinproof.controller.__init__",
+      "target": "pinproof.controller.runner",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.evidence.extractor",
-      "to": "pinproof.evidence.parser",
-      "kind": "imports"
+      "source": "src.pinproof.controller.runner",
+      "target": "pinproof.app",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.evidence.extractor",
-      "to": "pinproof.evidence.validator",
-      "kind": "imports"
+      "source": "src.pinproof.controller.runner",
+      "target": "pinproof.contracts",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.evidence.validator",
-      "to": "pinproof.contracts",
-      "kind": "imports"
+      "source": "src.pinproof.controller.runner",
+      "target": "pinproof.controller.fsm",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.kicad.__init__",
-      "to": "pinproof.kicad.cli",
-      "kind": "imports"
+      "source": "src.pinproof.controller.runner",
+      "target": "pinproof.evidence",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.kicad.__init__",
-      "to": "pinproof.kicad.context",
-      "kind": "imports"
+      "source": "src.pinproof.controller.runner",
+      "target": "pinproof.kicad",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.kicad.__init__",
-      "to": "pinproof.kicad.eco_stager",
-      "kind": "imports"
+      "source": "src.pinproof.controller.runner",
+      "target": "pinproof.verifier.z3_kernel",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.kicad.__init__",
-      "to": "pinproof.kicad.sexpr_patcher",
-      "kind": "imports"
+      "source": "src.pinproof.evidence.__init__",
+      "target": "pinproof.evidence.extractor",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.kicad.cli",
-      "to": "pinproof.contracts",
-      "kind": "imports"
+      "source": "src.pinproof.evidence.__init__",
+      "target": "pinproof.evidence.parser",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.kicad.context",
-      "to": "pinproof.contracts",
-      "kind": "imports"
+      "source": "src.pinproof.evidence.__init__",
+      "target": "pinproof.evidence.validator",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.kicad.context",
-      "to": "pinproof.kicad.cli",
-      "kind": "imports"
+      "source": "src.pinproof.evidence.extractor",
+      "target": "pinproof.contracts",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.kicad.context",
-      "to": "pinproof.kicad.sexpr_patcher",
-      "kind": "imports"
+      "source": "src.pinproof.evidence.extractor",
+      "target": "pinproof.evidence.parser",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.kicad.eco_stager",
-      "to": "pinproof.contracts",
-      "kind": "imports"
+      "source": "src.pinproof.evidence.extractor",
+      "target": "pinproof.evidence.validator",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.kicad.eco_stager",
-      "to": "pinproof.kicad.cli",
-      "kind": "imports"
+      "source": "src.pinproof.evidence.validator",
+      "target": "pinproof.contracts",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.kicad.eco_stager",
-      "to": "pinproof.kicad.context",
-      "kind": "imports"
+      "source": "src.pinproof.kicad.__init__",
+      "target": "pinproof.kicad.cli",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.kicad.eco_stager",
-      "to": "pinproof.kicad.sexpr_patcher",
-      "kind": "imports"
+      "source": "src.pinproof.kicad.__init__",
+      "target": "pinproof.kicad.context",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.orchestrator.graph",
-      "to": "pinproof.contracts",
-      "kind": "imports"
+      "source": "src.pinproof.kicad.__init__",
+      "target": "pinproof.kicad.eco_stager",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.verifier.z3_kernel",
-      "to": "pinproof.contracts",
-      "kind": "imports"
+      "source": "src.pinproof.kicad.__init__",
+      "target": "pinproof.kicad.sexpr_patcher",
+      "relation": "imports"
     },
     {
-      "from": "src.pinproof.verifier.z3_kernel",
-      "to": "pinproof.verifier.units",
-      "kind": "imports"
+      "source": "src.pinproof.kicad.cli",
+      "target": "pinproof.contracts",
+      "relation": "imports"
+    },
+    {
+      "source": "src.pinproof.kicad.context",
+      "target": "pinproof.contracts",
+      "relation": "imports"
+    },
+    {
+      "source": "src.pinproof.kicad.context",
+      "target": "pinproof.kicad.cli",
+      "relation": "imports"
+    },
+    {
+      "source": "src.pinproof.kicad.context",
+      "target": "pinproof.kicad.sexpr_patcher",
+      "relation": "imports"
+    },
+    {
+      "source": "src.pinproof.kicad.eco_stager",
+      "target": "pinproof.contracts",
+      "relation": "imports"
+    },
+    {
+      "source": "src.pinproof.kicad.eco_stager",
+      "target": "pinproof.kicad.cli",
+      "relation": "imports"
+    },
+    {
+      "source": "src.pinproof.kicad.eco_stager",
+      "target": "pinproof.kicad.context",
+      "relation": "imports"
+    },
+    {
+      "source": "src.pinproof.kicad.eco_stager",
+      "target": "pinproof.kicad.sexpr_patcher",
+      "relation": "imports"
+    },
+    {
+      "source": "src.pinproof.monitor.__init__",
+      "target": "pinproof.monitor.tui",
+      "relation": "imports"
+    },
+    {
+      "source": "src.pinproof.orchestrator.graph",
+      "target": "pinproof.contracts",
+      "relation": "imports"
+    },
+    {
+      "source": "src.pinproof.verifier.z3_kernel",
+      "target": "pinproof.contracts",
+      "relation": "imports"
+    },
+    {
+      "source": "src.pinproof.verifier.z3_kernel",
+      "target": "pinproof.verifier.units",
+      "relation": "imports"
     }
   ]
 }

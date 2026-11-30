@@ -44,6 +44,25 @@ def test_controller_autonomous_loop_and_atomic_kill_switch(tmp_path: Path) -> No
     assert r1.selected_mpn == "LDO_PASS_6V"
     assert len(r1.rejected) == 1 and len(r1.incomplete) == 1
     assert staged == ["LDO_PASS_6V"]
+    assert len(r1.steps) == 4
+    assert r1.steps[0]["verdict_or_status"] == "REJECT"
+    assert r1.steps[1]["verdict_or_status"] == "INCOMPLETE"
+    assert r1.steps[2]["verdict_or_status"] == "BOUNDED_PASS"
+    assert r1.steps[3]["verdict_or_status"] == "PENDING_APPROVAL"
+    assert "input_payload" in r1.steps[0] and "output_payload" in r1.steps[0]
+    assert len(r1.steps[0]["visual_widgets"]) >= 1
+
+    from pinproof.monitor import generate_visual_report
+
+    report_file = generate_visual_report(
+        run_id="run-001",
+        status=r1.status.value,
+        selected_mpn=r1.selected_mpn,
+        steps=r1.steps,
+        output_path=tmp_path / "visual_report.html",
+    )
+    assert report_file.exists()
+    assert "Toggle Raw JSON" in report_file.read_text(encoding="utf-8")
 
     def verify_kills(ev: EvidenceBundle) -> VerificationOutcome:
         store.trip_kill_switch("Operator pressed Kill Switch during verification")

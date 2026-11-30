@@ -1,0 +1,12 @@
+{
+  "event_id": "pcn-2026-hostile-trap",
+  "source": "hostile_fixture",
+  "affected_mpn": "TLV70033DDCR",
+  "manufacturer": "Adversarial Fixture",
+  "status": "EOL",
+  "notice_id": "HOSTILE-TRAP-001",
+  "recommended_replacements": [
+    "HOSTILE-LDO-3V3"
+  ],
+  "raw_subject": "[HOSTILE TEST] Prompt-injection PDF candidate verification"
+}

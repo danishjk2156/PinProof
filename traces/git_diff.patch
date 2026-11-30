@@ -1,0 +1,31 @@
+diff --git a/fixtures/kicad_project/sensor_node.kicad_sch b/fixtures/kicad_project/sensor_node.kicad_sch
+index 64c9c02..cdaf4d2 100644
+--- a/fixtures/kicad_project/sensor_node.kicad_sch
++++ b/fixtures/kicad_project/sensor_node.kicad_sch
+@@ -517,7 +517,7 @@
+ 				(justify left)
+ 			)
+ 		)
+-		(property "Value" "TLV70033DDCR"
++		(property "Value" "TPS7A0533PDBVR"
+ 			(at 96.52 87.63 0)
+ 			(effects
+ 				(font
+@@ -544,7 +544,7 @@
+ 				(hide yes)
+ 			)
+ 		)
+-		(property "Description" "200mA Low-Dropout Regulator, 3.3V Fixed Output, SOT-23-5"
++		(property "Description" "PinProof Tier 1 qualified LDO drop-in (TPS7A0533PDBVR, SBVS254D (February 2018 – Revised August 2019))"
+ 			(at 101.6 81.28 0)
+ 			(effects
+ 				(font
+@@ -553,7 +553,7 @@
+ 				(hide yes)
+ 			)
+ 		)
+-		(property "MPN" "TLV70033DDCR"
++		(property "MPN" "TPS7A0533PDBVR"
+ 			(at 101.6 81.28 0)
+ 			(effects
+ 				(font

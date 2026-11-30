@@ -371,8 +371,8 @@ async def upload_run_bundle(
                         "run_id": run_id,
                         "project_dir": str(upload_dir),
                         "constraints": constraints,
-                        "kicad_hashes": kicad_hashes,
                     },
+                    config={"configurable": {"thread_id": run_id}},
                 )
                 await _broadcast({
                     "event": "STATE_TRANSITION",

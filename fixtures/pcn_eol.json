@@ -1,0 +1,16 @@
+{
+  "event_id": "pcn-2026-ti-tlv70033-eol",
+  "source": "local_fixture",
+  "affected_mpn": "TLV70033DDCR",
+  "manufacturer": "Texas Instruments",
+  "status": "EOL",
+  "notice_id": "PCN-2026-TLV70033-EOL",
+  "effective_date": "2026-11-30",
+  "last_time_buy_date": "2027-05-30",
+  "recommended_replacements": [
+    "LP2985-33DBVR",
+    "HOSTILE-LDO-3V3",
+    "TPS7A0533PDBVR"
+  ],
+  "raw_subject": "[PCN/EOL] Texas Instruments TLV70033DDCR End-of-Life Notice — Recommended Drop-In Review Required"
+}
