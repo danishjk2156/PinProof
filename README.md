@@ -77,6 +77,15 @@ npm --prefix frontend run dev -- --port 5173 --host 127.0.0.1
 ```
 Open **`http://127.0.0.1:5173/`** (or **`http://127.0.0.1:8000/`** once `frontend/dist/` is built).
 
+### 6. Single-Container Cloud Deploy (Render / Railway / Docker)
+PinProof includes a multi-stage root [Dockerfile](Dockerfile) and [render.yaml](render.yaml) that build the React 19 UI and serve both the frontend and FastAPI SSE backend from one container (`--workers 1` for in-process SSE & SQLite WAL):
+```bash
+docker build -t pinproof .
+docker run -p 8000:8000 pinproof
+```
+- **Render:** Create a **Blueprint** or **Web Service (Docker)** from this repo (uses `render.yaml` / `Dockerfile`, healthcheck `/health`, `REPLAY_MODE=true`).
+- **Railway / Fly.io:** Connect this GitHub repo — `Dockerfile` is auto-detected at the root and respects `$PORT`.
+
 ---
 
 ## Honest Limits & Known Failure Modes

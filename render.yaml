@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: pinproof
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: REPLAY_MODE
+        value: "true"
+      - key: MOCK_MODE
+        value: "true"
+      - key: DB_PATH
+        value: /app/data/pinproof.db
